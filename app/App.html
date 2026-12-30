@@ -1,0 +1,419 @@
+<script>
+  const $ = id => document.getElementById(id);
+  const fmt = n => Number(n).toLocaleString('es-PY');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  // Ícono y color por categoría (el ícono se puede cambiar en la columna D de Categorías)
+  const ICONOS = { 'Comida afuera':'🍽️', 'Delivery':'🛵', 'Entretenimiento':'🎮', 'Estudios':'📚', 'Gastos Varios':'🧾',
+    'Regalos':'🎁', 'Inversión':'📈', 'Mascota':'🐾', 'Salidas/juntadas':'🍻', 'Salud':'🩺', 'Supermercado':'🛒',
+    'Transporte':'🚗', 'Sueldo':'💼', 'Otros':'💰', 'Reintegros':'↩️' };
+  const COLORES = { 'Estudios':'#3D7DD8', 'Comida afuera':'#D9662B', 'Inversión':'#2E8B57', 'Delivery':'#C93C3C',
+    'Entretenimiento':'#8E5CC4', 'Salidas/juntadas':'#C99A1E', 'Salud':'#1E9A9A', 'Regalos':'#D65A9C',
+    'Supermercado':'#5E9A30', 'Transporte':'#3F4C9A', 'Mascota':'#8A5A2B', 'Gastos Varios':'#A3A8B0' };
+  // Ignora mayúsculas y espacios de más; si el nombre está como Gasto e Ingreso, usa la fila que tenga ícono
+  const clave = s => String(s).trim().toLowerCase();
+  const icono = nombre => {
+    const c = estado.categorias.find(x => x.icono && clave(x.nombre) === clave(nombre));
+    return (c && c.icono) || ICONOS[nombre] || String(nombre).charAt(0);
+  };
+  const CHART_JS = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+
+  // meses: { '2026-10': [movimientos] } — caché de lo que ya se trajo del servidor
+  const estado = { hoy:'', categorias:[], meses:{}, ultimos:[], mesVista:'', filtro:'', grafico:null,
+                  subs:[], pagos:[], calMes:'', calSel:'', pagando:null };
+  const mesDe = f => f.slice(0, 7);
+
+  // ===== Pestañas =====
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tabs button, .vista').forEach(e => e.classList.remove('activa'));
+    b.classList.add('activa'); $(b.dataset.vista).classList.add('activa');
+    if (b.dataset.vista === 'ingresos') pintarMes();
+    if (b.dataset.vista === 'suscripciones') pintarSuscripciones();
+  });
+
+  // ===== Formulario reutilizable (gasto e ingreso) =====
+  function crearFormulario(caja, tipo) {
+    caja.innerHTML = `
+      <div class="importe"><span>Gs.</span><input class="f-imp" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+      <div class="chips f-chips"></div>
+      <div class="campos">
+        <input class="f-fecha" type="date">
+        <input class="f-desc" type="text" placeholder="Descripción (opcional)" maxlength="200">
+      </div>
+      <button class="guardar f-btn" disabled>Guardar ${tipo.toLowerCase()}</button>
+      <div class="aviso f-aviso"></div>`;
+    const q = s => caja.querySelector(s);
+    const f = { categoria:'', guardando:false };
+    const importe = () => Number(q('.f-imp').value.replace(/\D/g, '')) || 0;
+    const validar = () => { q('.f-btn').disabled = f.guardando || !importe() || !f.categoria; };
+
+    q('.f-imp').addEventListener('input', e => {
+      const n = e.target.value.replace(/\D/g, '').slice(0, 12);
+      e.target.value = n ? fmt(Number(n)) : '';
+      validar();
+    });
+
+    function pintarChips() {
+      q('.f-chips').innerHTML = estado.categorias.filter(c => c.tipo === tipo)
+        .map(c => `<button class="chip" data-cat="${esc(c.nombre)}"><span class="emo">${esc(icono(c.nombre))}</span>${esc(c.nombre)}</button>`).join('');
+      q('.f-chips').querySelectorAll('.chip').forEach(ch => ch.onclick = () => {
+        q('.f-chips').querySelectorAll('.chip').forEach(x => x.classList.remove('sel'));
+        ch.classList.add('sel'); f.categoria = ch.dataset.cat; validar();
+      });
+    }
+
+    q('.f-btn').onclick = () => {
+      if (q('.f-btn').disabled) return;
+      f.guardando = true; validar();
+      q('.f-btn').textContent = 'Guardando…'; q('.f-aviso').textContent = '';
+      const fin = () => { f.guardando = false; q('.f-btn').textContent = 'Guardar ' + tipo.toLowerCase(); validar(); };
+      google.script.run.withSuccessHandler(m => {
+        agregarMovimiento(m);
+        toast('✓ Guardado: Gs. ' + fmt(m.importe) + ' en ' + m.categoria);
+        q('.f-imp').value = ''; q('.f-desc').value = ''; q('.f-fecha').value = estado.hoy;
+        f.categoria = ''; q('.f-chips').querySelectorAll('.chip').forEach(x => x.classList.remove('sel'));
+        fin();
+      }).withFailureHandler(e => { q('.f-aviso').textContent = 'No se guardó: ' + e.message; fin(); })
+        .guardarMovimiento({ tipo, importe:importe(), categoria:f.categoria,
+                             fecha:q('.f-fecha').value, descripcion:q('.f-desc').value });
+    };
+
+    return { iniciar() { q('.f-fecha').value = estado.hoy; f.categoria = ''; pintarChips(); validar(); } };
+  }
+
+  const formGasto = crearFormulario($('formGasto'), 'Gasto');
+  const formIngreso = crearFormulario($('formIngreso'), 'Ingreso');
+
+  function agregarMovimiento(m) {
+    if (estado.meses[mesDe(m.fecha)]) estado.meses[mesDe(m.fecha)].push(m);
+    estado.ultimos.unshift(m); estado.ultimos = estado.ultimos.slice(0, 10);
+    pintarInicio();
+    if ($('ingresos').classList.contains('activa')) pintarMes();
+  }
+
+  // ===== Pestaña Gasto =====
+  function filaMov(m, conFecha) {
+    const ing = m.tipo === 'Ingreso';
+    const cuando = conFecha ? (m.fecha === estado.hoy ? 'Hoy' : m.fecha.slice(8, 10) + '/' + m.fecha.slice(5, 7)) : '';
+    const detalle = [cuando, m.descripcion].filter(Boolean).map(esc).join(' · ');
+    return `<div class="mov">
+      <div class="ico ${ing ? 'ing' : ''}">${esc(icono(m.categoria))}</div>
+      <div class="info"><div><b>${esc(m.categoria)}</b></div><div>${detalle || '&nbsp;'}</div></div>
+      <div class="monto ${ing ? 'ing' : ''}">${ing ? '+' : ''}Gs. ${fmt(m.importe)}</div>
+    </div>`;
+  }
+
+  function pintarInicio() {
+    const gastos = (estado.meses[mesDe(estado.hoy)] || []).filter(m => m.tipo === 'Gasto');
+    $('totHoy').textContent = fmt(gastos.filter(m => m.fecha === estado.hoy).reduce((s, m) => s + m.importe, 0));
+    $('totMes').textContent = 'Gs. ' + fmt(gastos.reduce((s, m) => s + m.importe, 0));
+    $('lista').innerHTML = estado.ultimos.length ? estado.ultimos.map(m => filaMov(m, true)).join('')
+      : '<div class="vacio">Todavía no hay movimientos.</div>';
+  }
+
+  // ===== Pestaña Ingresos: resumen, gráfico, historial =====
+  function cambiarMes(delta) {
+    const [a, m] = estado.mesVista.split('-').map(Number);
+    const d = new Date(a, m - 1 + delta, 1);
+    estado.mesVista = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    pintarMes();
+  }
+  $('mesAnt').onclick = () => cambiarMes(-1);
+  $('mesSig').onclick = () => cambiarMes(1);
+
+  $('filtros').querySelectorAll('button').forEach(b => b.onclick = () => {
+    $('filtros').querySelectorAll('button').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel'); estado.filtro = b.dataset.f; pintarHistorial();
+  });
+
+  function pintarMes() {
+    const mes = estado.mesVista;
+    const [a, m] = mes.split('-').map(Number);
+    $('mesTitulo').textContent = MESES[m - 1] + ' ' + a;
+    $('mesSig').disabled = mes >= mesDe(estado.hoy);
+    if (!estado.meses[mes]) {
+      $('historial').innerHTML = '<div class="vacio">Cargando…</div>';
+      google.script.run.withSuccessHandler(movs => {
+        estado.meses[mes] = movs;
+        if (estado.mesVista === mes) pintarMes();
+      }).withFailureHandler(e => { $('historial').innerHTML = '<div class="vacio">Error: ' + esc(e.message) + '</div>'; })
+        .obtenerMes(mes);
+      return;
+    }
+    const movs = estado.meses[mes];
+    const suma = t => movs.filter(x => x.tipo === t).reduce((s, x) => s + x.importe, 0);
+    const ing = suma('Ingreso'), gas = suma('Gasto');
+    $('balance').textContent = (ing - gas < 0 ? '−' : '') + fmt(Math.abs(ing - gas));
+    $('resIng').textContent = 'Gs. ' + fmt(ing);
+    $('resGas').textContent = 'Gs. ' + fmt(gas);
+    pintarGrafico(movs);
+    pintarHistorial();
+  }
+
+  function pintarHistorial() {
+    const movs = (estado.meses[estado.mesVista] || [])
+      .filter(m => !estado.filtro || m.tipo === estado.filtro).slice().reverse();
+    if (!movs.length) { $('historial').innerHTML = '<div class="vacio">Sin movimientos.</div>'; return; }
+    let html = '', dia = '';
+    movs.forEach(m => {
+      if (m.fecha !== dia) {
+        dia = m.fecha;
+        const d = new Date(dia + 'T12:00:00');
+        const delDia = movs.filter(x => x.fecha === dia && x.tipo === 'Gasto').reduce((s, x) => s + x.importe, 0);
+        html += `<div class="dia"><span>${dia === estado.hoy ? 'Hoy' : DIAS[d.getDay()] + ' ' + dia.slice(8, 10) + '/' + dia.slice(5, 7)}</span>
+                 <span>${delDia ? 'Gastos: Gs. ' + fmt(delDia) : ''}</span></div>`;
+      }
+      html += filaMov(m, false);
+    });
+    $('historial').innerHTML = html;
+  }
+
+  // Chart.js se carga solo la primera vez que hace falta (la app abre más rápido)
+  let cargaChart;
+  function conChart(fn) {
+    if (window.Chart) return fn();
+    if (!cargaChart) cargaChart = new Promise((ok, mal) => {
+      const s = document.createElement('script'); s.src = CHART_JS; s.onload = ok; s.onerror = mal;
+      document.head.appendChild(s);
+    });
+    cargaChart.then(fn).catch(() => { $('graficoVacio').textContent = 'No se pudo cargar el gráfico.'; $('graficoVacio').style.display = ''; });
+  }
+
+  function pintarGrafico(movs) {
+    const tot = {};
+    movs.filter(m => m.tipo === 'Gasto').forEach(m => tot[m.categoria] = (tot[m.categoria] || 0) + m.importe);
+    const filas = Object.entries(tot).sort((a, b) => b[1] - a[1]);
+    const total = filas.reduce((s, f) => s + f[1], 0);
+    $('graficoVacio').style.display = filas.length ? 'none' : '';
+    $('graficoCaja').style.display = filas.length ? '' : 'none';
+    if (!filas.length) return;
+    $('graficoCaja').style.height = (filas.length * 36 + 10) + 'px';
+
+    conChart(() => {
+      const datos = {
+        labels: filas.map(f => icono(f[0]) + ' ' + f[0]),
+        datasets: [{ data: filas.map(f => f[1]), backgroundColor: filas.map(f => COLORES[f[0]] || '#2f6b45'), borderRadius: 4,
+                     borderSkipped: 'start', barThickness: 16 }]
+      };
+      if (estado.grafico) { estado.grafico.data = datos; estado.grafico.update(); return; }
+      // Escribe el monto al final de cada barra
+      const montos = {
+        id: 'montos',
+        afterDatasetsDraw(ch) {
+          const ctx = ch.ctx; ctx.save();
+          ctx.font = '600 12px -apple-system, system-ui, sans-serif'; ctx.fillStyle = '#16231b'; ctx.textBaseline = 'middle';
+          ch.getDatasetMeta(0).data.forEach((bar, i) => ctx.fillText(fmt(ch.data.datasets[0].data[i]), bar.x + 6, bar.y));
+          ctx.restore();
+        }
+      };
+      estado.grafico = new Chart($('grafico'), {
+        type: 'bar', data: datos, plugins: [montos],
+        options: {
+          indexAxis: 'y', maintainAspectRatio: false, animation: { duration: 300 },
+          layout: { padding: { right: 80 } },
+          scales: {
+            x: { display: false, beginAtZero: true },
+            y: { grid: { display: false }, border: { display: false },
+                 ticks: { color: '#16231b', font: { size: 13 } } }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => {
+              const t = c.chart.data.datasets[0].data.reduce((s, v) => s + v, 0);
+              return 'Gs. ' + fmt(c.raw) + ' (' + Math.round(c.raw / t * 100) + '%)';
+            } } }
+          }
+        }
+      });
+    });
+  }
+
+  // ===== Pestaña Suscripciones =====
+  const aFecha = s => new Date(s + 'T12:00:00');
+  const diasEntre = (a, b) => Math.round((aFecha(b) - aFecha(a)) / 864e5);
+  const ddmm = s => s.slice(8, 10) + '/' + s.slice(5, 7);
+  const fechaCorta = s => ddmm(s) + (s.slice(0, 4) !== estado.hoy.slice(0, 4) ? '/' + s.slice(2, 4) : '');
+  // Suma 1 mes (Mensual) o 12 (Anual); si el mes es más corto, último día del mes
+  function sumarPeriodo(s, frecuencia) {
+    const meses = frecuencia === 'Anual' ? 12 : 1;
+    const [y, m, d] = s.split('-').map(Number);
+    const ultimo = new Date(y, m - 1 + meses + 1, 0).getDate();
+    const x = new Date(y, m - 1 + meses, Math.min(d, ultimo));
+    return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  }
+  const activas = () => estado.subs.filter(s => s.estado === 'Activa' && s.proximo);
+
+  // Vencimientos pendientes que caen en un mes (proyecta el próximo cobro mes a mes)
+  function pendientesDelMes(mes) {
+    const out = [];
+    activas().forEach(s => {
+      let d = s.proximo;
+      while (mesDe(d) < mes) d = sumarPeriodo(d, s.frecuencia);
+      if (mesDe(d) === mes) out.push({ fecha: d, sub: s });
+    });
+    // Los vencidos de meses anteriores también se muestran en el mes actual
+    if (mes === mesDe(estado.hoy)) activas().filter(s => mesDe(s.proximo) < mes)
+      .forEach(s => { if (!out.some(o => o.sub === s && o.fecha === s.proximo)) out.push({ fecha: s.proximo, sub: s, vencida: true }); });
+    return out;
+  }
+
+  function cambiarCal(delta) {
+    const [a, m] = estado.calMes.split('-').map(Number);
+    const d = new Date(a, m - 1 + delta, 1);
+    estado.calMes = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    estado.calSel = ''; pintarCalendario();
+  }
+  $('calAnt').onclick = () => cambiarCal(-1);
+  $('calSig').onclick = () => cambiarCal(1);
+
+  function pintarSuscripciones() {
+    const mesHoy = mesDe(estado.hoy);
+    const pend = activas().filter(s => mesDe(s.proximo) <= mesHoy);
+    $('susPend').textContent = fmt(pend.reduce((t, s) => t + s.importe, 0));
+    const pagadoMes = estado.pagos.filter(p => mesDe(p.fecha) === mesHoy).reduce((t, p) => t + p.importe, 0);
+    const vencidas = activas().filter(s => diasEntre(estado.hoy, s.proximo) < 0).length;
+    const semana = activas().filter(s => { const n = diasEntre(estado.hoy, s.proximo); return n >= 0 && n <= 7; }).length;
+    const partes = [];
+    if (vencidas) partes.push('<b>' + vencidas + '</b> ' + (vencidas === 1 ? 'vencida' : 'vencidas'));
+    if (semana) partes.push('<b>' + semana + '</b> en 7 días');
+    partes.push('Pagado este mes: <b>Gs. ' + fmt(pagadoMes) + '</b>');
+    $('susSub').innerHTML = partes.join(' · ');
+    pintarCalendario();
+    pintarProximos();
+  }
+
+  function pintarCalendario() {
+    const mes = estado.calMes;
+    const [a, m] = mes.split('-').map(Number);
+    $('calTitulo').textContent = MESES[m - 1] + ' ' + a;
+    const pend = pendientesDelMes(mes).filter(o => !o.vencida);
+    const pagos = estado.pagos.filter(p => mesDe(p.vencimiento) === mes);
+    const offset = (new Date(a, m - 1, 1).getDay() + 6) % 7;
+    const dias = new Date(a, m, 0).getDate();
+    let html = ['L','M','M','J','V','S','D'].map(x => `<div class="cab">${x}</div>`).join('');
+    for (let i = 0; i < offset; i++) html += '<div></div>';
+    for (let d = 1; d <= dias; d++) {
+      const f = mes + '-' + String(d).padStart(2, '0');
+      const p = pend.some(o => o.fecha === f), ok = pagos.some(x => x.vencimiento === f);
+      html += `<button class="d ${f === estado.hoy ? 'hoy' : ''} ${f === estado.calSel ? 'sel' : ''}" data-f="${f}">${d}
+        <span class="marcas">${p ? '<i class="pend"></i>' : ''}${ok ? '<i class="ok"></i>' : ''}</span></button>`;
+    }
+    $('calendario').innerHTML = html;
+    $('calendario').querySelectorAll('.d').forEach(b => b.onclick = () => {
+      estado.calSel = estado.calSel === b.dataset.f ? '' : b.dataset.f; pintarCalendario();
+    });
+    const sel = estado.calSel;
+    const items = pend.filter(o => o.fecha === sel).map(o => `<div><span>${esc(o.sub.nombre)}</span><span>Gs. ${fmt(o.sub.importe)} · por pagar</span></div>`)
+      .concat(pagos.filter(x => x.vencimiento === sel).map(x => `<div><span>${esc(x.nombre)}</span><span>Gs. ${fmt(x.importe)} · pagado</span></div>`));
+    $('calDia').innerHTML = sel ? (items.join('') || '<div><span class="suave">Sin cobros ese día.</span></div>') : '';
+  }
+
+  function cuandoTexto(f) {
+    const n = diasEntre(estado.hoy, f);
+    if (n < 0) return { txt: 'Vencida hace ' + (-n) + (n === -1 ? ' día' : ' días'), vencida: true };
+    if (n === 0) return { txt: 'Vence hoy', vencida: true };
+    if (n === 1) return { txt: 'Mañana · ' + ddmm(f) };
+    return { txt: 'En ' + n + ' días · ' + ddmm(f) };
+  }
+
+  function pintarProximos() {
+    if (!estado.subs.length) {
+      $('proximos').innerHTML = '<div class="card vacio">Todavía no hay suscripciones. Cargalas en la pestaña Suscripciones de la planilla.</div>';
+      return;
+    }
+    const act = activas().slice().sort((x, y) => x.proximo < y.proximo ? -1 : 1);
+    const resto = estado.subs.filter(s => !(s.estado === 'Activa' && s.proximo));
+    $('proximos').innerHTML = act.map(s => {
+      const c = cuandoTexto(s.proximo);
+      const det = [s.medio, s.categoria].filter(Boolean).map(esc).join(' · ');
+      return `<div class="mov sus">
+        <div class="ico">${esc(icono(s.categoria))}</div>
+        <div class="info"><div><b>${esc(s.nombre)}</b></div><div class="cuando ${c.vencida ? 'vencida' : ''}">${c.txt}${det ? ' · ' + det : ''}</div></div>
+        <div class="der"><div class="monto">Gs. ${fmt(s.importe)}</div><button class="pagar" data-id="${esc(s.id)}">Marcar pago</button></div>
+      </div>`;
+    }).join('') + resto.map(s => `<div class="mov sus inactiva">
+        <div class="ico">${esc(icono(s.categoria))}</div>
+        <div class="info"><div><b>${esc(s.nombre)}</b></div><div>${esc(s.estado === 'Activa' ? 'Sin fecha de próximo cobro' : s.estado)}</div></div>
+        <div class="monto">Gs. ${fmt(s.importe)}</div></div>`).join('');
+    $('proximos').querySelectorAll('.pagar').forEach(b => b.onclick = () => abrirPago(b.dataset.id));
+  }
+
+  // Panel de pago
+  $('pagoImporte').addEventListener('input', e => {
+    const n = e.target.value.replace(/\D/g, '').slice(0, 12);
+    e.target.value = n ? fmt(Number(n)) : '';
+  });
+  const cerrarPago = () => { document.body.classList.remove('abierto'); estado.pagando = null; };
+  $('velo').onclick = cerrarPago; $('pagoCancelar').onclick = cerrarPago;
+
+  function abrirPago(id) {
+    const s = estado.subs.find(x => x.id === id);
+    estado.pagando = s;
+    $('pagoTitulo').textContent = s.nombre;
+    $('pagoVence').textContent = 'Vencimiento ' + ddmm(s.proximo) + ' · después pasa al ' + fechaCorta(sumarPeriodo(s.proximo, s.frecuencia));
+    $('pagoImporte').value = fmt(s.importe);
+    $('pagoFecha').value = estado.hoy;
+    $('pagoAviso').textContent = ''; $('pagoOk').disabled = false; $('pagoOk').textContent = 'Confirmar pago';
+    document.body.classList.add('abierto');
+  }
+
+  $('pagoOk').onclick = () => {
+    const s = estado.pagando; if (!s || $('pagoOk').disabled) return;
+    const importe = Number($('pagoImporte').value.replace(/\D/g, '')) || 0;
+    if (!importe) { $('pagoAviso').textContent = 'Poné el importe.'; return; }
+    $('pagoOk').disabled = true; $('pagoOk').textContent = 'Guardando…';
+    google.script.run.withSuccessHandler(r => {
+      s.proximo = r.proximo; estado.pagos.push(r.pago);
+      agregarMovimiento(r.movimiento);
+      cerrarPago(); pintarSuscripciones();
+      toast('✓ ' + r.pago.nombre + ' pagado · próximo: ' + ddmm(r.proximo));
+    }).withFailureHandler(e => {
+      $('pagoAviso').textContent = e.message; $('pagoOk').disabled = false; $('pagoOk').textContent = 'Confirmar pago';
+    }).marcarPagado({ id: s.id, vencimiento: s.proximo, importe, fechaPago: $('pagoFecha').value });
+  };
+
+  // ===== Confirmación =====
+  let timerToast;
+  function toast(txt) {
+    $('toast').textContent = txt; $('toast').classList.add('ver');
+    clearTimeout(timerToast); timerToast = setTimeout(() => $('toast').classList.remove('ver'), 2600);
+  }
+
+  // ===== Carga de datos =====
+  // Se llama al abrir y otra vez al volver a la app si cambió el día o pasó media hora
+  // (el iPhone deja la app "dormida" en memoria y si no, mostraría el día anterior).
+  let cargadoEn = 0, cargando = false;
+  const hoyLocal = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+  function cargar() {
+    if (cargando) return;
+    cargando = true; document.body.classList.add('cargando');
+    google.script.run.withSuccessHandler(d => {
+      cargando = false; cargadoEn = Date.now();
+      estado.hoy = d.hoy; estado.categorias = d.categorias; estado.ultimos = d.ultimos;
+      estado.meses = {}; estado.meses[mesDe(d.hoy)] = d.mes;
+      if (!estado.mesVista || estado.mesVista > mesDe(d.hoy)) estado.mesVista = mesDe(d.hoy);
+      if (!estado.calMes) estado.calMes = mesDe(d.hoy);
+      $('linkPlanilla').href = d.planillaUrl; $('linkPlanillaSus').href = d.planillaUrl;
+      estado.subs = d.suscripciones; estado.pagos = d.pagos;
+      formGasto.iniciar(); formIngreso.iniciar(); pintarInicio();
+      if ($('ingresos').classList.contains('activa')) pintarMes();
+      if ($('suscripciones').classList.contains('activa')) pintarSuscripciones();
+      document.body.classList.remove('cargando');
+    }).withFailureHandler(e => {
+      cargando = false; document.body.classList.remove('cargando');
+      $('lista').innerHTML = '<div class="vacio">Error al cargar: ' + esc(e.message) + '</div>';
+    }).obtenerDatosIniciales();
+  }
+
+  function revisarSiHayQueRecargar() {
+    if (document.visibilityState !== 'visible' || !cargadoEn) return;
+    if (hoyLocal() !== estado.hoy || Date.now() - cargadoEn > 30 * 60 * 1000) cargar();
+  }
+  document.addEventListener('visibilitychange', revisarSiHayQueRecargar);
+  window.addEventListener('pageshow', revisarSiHayQueRecargar);
+  window.addEventListener('focus', revisarSiHayQueRecargar);
+
+  cargar();
+</script>

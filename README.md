@@ -1,0 +1,96 @@
+# How I built my own finance app on top of a spreadsheet
+
+**A private, zero-cost app for the phone: log an expense in a few taps, see where the money goes, and get an email before a subscription is charged.**
+
+### [▶ See the project and try the demo](https://josecabfe.github.io/personal-finance-app/?lang=en) · [Versión en español](https://josecabfe.github.io/personal-finance-app/?lang=es)
+
+[![The demo: the app on the left, the spreadsheet rows it writes on the right](assets/dashboard.png)](https://josecabfe.github.io/personal-finance-app/?lang=en)
+
+*The interactive demo, with fictional data. It runs the real app code on a pretend spreadsheet, inside your browser.*
+
+---
+
+## The problem
+
+Logging expenses only works if it takes seconds, and I wanted to keep the data in a place I control and can edit freely. A spreadsheet is great for the second part and awkward on a phone for the first.
+
+## The solution
+
+A small web app for the phone that reads and writes a Google Sheet. The app does the daily things fast; fixing, deleting or adding a category is done in the sheet.
+
+![The three screens: add an expense, monthly summary, subscriptions](assets/screens.png)
+
+| Screen | What it does |
+|---|---|
+| **Expense** | Amount, category, save. The categories used most in the last 90 days come first. |
+| **Income** | Monthly balance, expenses by category, full history month by month. |
+| **Subscriptions** | Calendar and upcoming charges. "Mark as paid" records the expense and moves the next date. |
+
+A daily check sends one email 2 days before a subscription is charged.
+
+## Decisions worth mentioning
+
+- **The spreadsheet is the admin panel.** No edit or delete screens to build and maintain.
+- **Hand edits are expected.** Incomplete rows are skipped and missing IDs are filled in.
+- **No double payments.** A charge can be recorded only once, even with a double tap or an outdated screen.
+- **The right day, always.** Phones keep apps asleep in memory, so the app reloads when the day changes. Otherwise it would show yesterday and save expenses with the wrong date.
+
+## Privacy and security
+
+- The web app is published for **one Google account only** (`access: MYSELF`).
+- As a second lock, every function that can be called from the screen checks the signed-in email.
+- Amounts, dates and categories are checked again on the server, and saves take turns so they can't collide.
+- This repository has no real data: the ID and email in `app/Config.js` are placeholders, and `.clasp.json` is ignored.
+
+## How it is built
+
+```
+Phone (HTML + CSS + JavaScript, Chart.js)
+   │  google.script.run
+Google Apps Script  ──  daily trigger → reminder email
+   │
+Google Sheet (4 tabs = the database)
+```
+
+```
+app/        the app: backend (.js) and screens (.html). Interface in Spanish
+demo/       the demo, generated from app/ in Spanish and English
+scripts/    demo builder, fictional data, stand-in for Google services, tests
+index.html  project page
+```
+
+Run the checks with `node scripts/test.js` and rebuild the demo with `node scripts/build-demo.js`. Nothing to install besides Node.
+
+## Install your own
+
+1. Create a blank Google Sheet and copy its ID (the part of the address between `/d/` and `/edit`).
+2. Go to [script.google.com](https://script.google.com), create a project and copy in the files from `app/` (or use [clasp](https://github.com/google/clasp) from that folder). To see `appsscript.json` in the editor, turn it on in *Project Settings*.
+3. In `Config.js`, set `PLANILLA_ID`, `DUENO` (your email, lowercase) and `TZ` (your time zone). If you change `TZ`, change `timeZone` in `appsscript.json` too.
+4. In the editor, run `crearEstructura` once and approve the permissions. It creates the tabs below.
+5. *Optional:* run `activarRecordatorio` once to turn on the reminder emails.
+6. **Deploy → New deployment → Web app**, execute as *Me*, access *Only myself*. Open the link on your phone and add it to the home screen.
+
+To publish a change later, edit the existing deployment and choose *New version*, so the link stays the same.
+
+### The 4 tabs
+
+The app reads columns by position, so keep this order.
+
+| Tab | Columns |
+|---|---|
+| `Movimientos` | ID · Fecha · Tipo · Categoría · Descripción · Importe (PYG) · Creado |
+| `Categorías` | Categoría · Tipo · Activa (checkbox) · Ícono (optional emoji) |
+| `Suscripciones` | ID · Nombre · Importe (PYG) · Frecuencia · Próximo cobro · Estado · Medio de pago · Categoría · Notas |
+| `Pagos de suscripciones` | ID · Fecha de pago · ID suscripción · Suscripción · Importe (PYG) · Vencimiento cubierto · ID movimiento · Creado |
+
+`Tipo` is `Gasto` or `Ingreso`. `Frecuencia` is `Mensual` or `Anual`. `Estado` is `Activa`, `Pausada` or `Cancelada`.
+
+## Tools
+
+Google Apps Script (JavaScript) · Google Sheets · HTML/CSS/JS · Chart.js · clasp · git
+
+---
+
+*I use this app myself. All the data shown here is fictional and generated by a script, and the categories are generic.*
+
+*Built by José Cabral Ferraro · [LinkedIn](https://www.linkedin.com/in/jose-cabral-ferraro/)*

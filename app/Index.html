@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<?!= incluir_('Estilos') ?>
+</head>
+<body class="cargando">
+  <nav class="tabs">
+    <button class="activa" data-vista="gasto">Gasto</button>
+    <button data-vista="ingresos">Ingresos</button>
+    <button data-vista="suscripciones">Suscrip.</button>
+  </nav>
+
+  <!-- ===== Cargar gasto ===== -->
+  <section id="gasto" class="vista activa">
+    <div class="card oscura">
+      <span class="punto"></span>
+      <div class="etq">Gastado hoy</div>
+      <div class="total"><small>Gs.</small><span id="totHoy">0</span></div>
+      <div class="sub">Este mes: <b id="totMes">Gs. 0</b></div>
+    </div>
+    <div class="card" id="formGasto"></div>
+    <h3>Últimos movimientos</h3>
+    <div id="lista"><div class="vacio">Cargando…</div></div>
+  </section>
+
+  <!-- ===== Ingresos e historial ===== -->
+  <section id="ingresos" class="vista">
+    <div class="mesnav">
+      <button id="mesAnt" aria-label="Mes anterior">‹</button>
+      <b id="mesTitulo"></b>
+      <button id="mesSig" aria-label="Mes siguiente">›</button>
+    </div>
+
+    <div class="card oscura">
+      <div class="etq">Balance del mes</div>
+      <div class="total"><small>Gs.</small><span id="balance">0</span></div>
+      <div class="dos">
+        <div><div class="etq">Ingresos</div><b class="lima" id="resIng">0</b></div>
+        <div><div class="etq">Gastos</div><b id="resGas">0</b></div>
+      </div>
+    </div>
+
+    <details class="card" id="cajaIngreso">
+      <summary>+ Registrar ingreso</summary>
+      <div id="formIngreso"></div>
+    </details>
+
+    <div class="card">
+      <b>Gastos por categoría</b>
+      <div id="graficoCaja" class="grafico"><canvas id="grafico"></canvas></div>
+      <div id="graficoVacio" class="vacio">Sin gastos este mes.</div>
+    </div>
+
+    <div class="filtros" id="filtros">
+      <button class="sel" data-f="">Todos</button>
+      <button data-f="Gasto">Gastos</button>
+      <button data-f="Ingreso">Ingresos</button>
+    </div>
+    <div id="historial"></div>
+    <a class="enlace" id="linkPlanilla" target="_blank">Para corregir o borrar, abrí la planilla ↗</a>
+  </section>
+
+  <!-- ===== Suscripciones ===== -->
+  <section id="suscripciones" class="vista">
+    <div class="card oscura">
+      <div class="etq">Pendiente este mes</div>
+      <div class="total"><small>Gs.</small><span id="susPend">0</span></div>
+      <div class="sub" id="susSub"></div>
+    </div>
+
+    <div class="card">
+      <div class="mesnav chico">
+        <button id="calAnt" aria-label="Mes anterior">‹</button>
+        <b id="calTitulo"></b>
+        <button id="calSig" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="cal" id="calendario"></div>
+      <div class="leyenda"><span><i class="pend"></i>Por pagar</span><span><i class="ok"></i>Pagado</span></div>
+      <div class="caldia" id="calDia"></div>
+    </div>
+
+    <h3>Próximos cobros</h3>
+    <div id="proximos"></div>
+    <a class="enlace" id="linkPlanillaSus" target="_blank">Para agregar o editar suscripciones, abrí la planilla ↗</a>
+  </section>
+
+  <!-- Panel para confirmar un pago -->
+  <div class="velo" id="velo"></div>
+  <div class="panel" id="panelPago">
+    <b id="pagoTitulo"></b>
+    <div class="suave" id="pagoVence"></div>
+    <div class="importe"><span>Gs.</span><input id="pagoImporte" inputmode="numeric" autocomplete="off"></div>
+    <div class="campos"><input id="pagoFecha" type="date"></div>
+    <button class="guardar" id="pagoOk">Confirmar pago</button>
+    <button class="cancelar" id="pagoCancelar">Cancelar</button>
+    <div class="aviso" id="pagoAviso"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<?!= incluir_('App') ?>
+</body>
+</html>
