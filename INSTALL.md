@@ -48,7 +48,19 @@ The first time, Google asks for permission and will probably show a warning. It 
 
 **What are the permissions for?** To read and write your spreadsheets, know which account is signed in, email you the reminders and schedule them.
 
-**If you want the email reminders,** now choose `activarRecordatorio` and click **Run** again.
+### Optional: turn on the email reminders
+
+The app can email you 2 days before a subscription is charged. If you don't need that, go straight to step 5.
+
+To turn it on, stay on the same screen:
+
+1. Click where it says `crearEstructura`, next to **Run**. A list opens.
+2. Choose `activarRecordatorio`.
+3. Click **Run** and wait until it says *Execution completed* at the bottom.
+
+![Choose activarRecordatorio from the list and click Run](assets/install/en-8.png)
+
+You only do this once. From then on, the app checks every day at around 8 in the morning and emails you only if there is a charge in 2 days.
 
 ## 5. Publish the app just for you
 

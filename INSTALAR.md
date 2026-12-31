@@ -48,7 +48,19 @@ La primera vez, Google te pide permiso y es probable que muestre una advertencia
 
 **¿Para qué son los permisos?** Para leer y escribir en tus planillas, saber qué cuenta está entrando, mandarte los avisos por mail y programarlos.
 
-**Si querés los avisos por mail,** elegí ahora `activarRecordatorio` y tocá **Ejecutar** otra vez.
+### Opcional: activá los avisos por mail
+
+La app te puede mandar un mail 2 días antes de que te cobren una suscripción. Si no te interesa, pasá directo al paso 5.
+
+Para activarlo, quedate en la misma pantalla:
+
+1. Tocá donde dice `crearEstructura`, al lado de **Ejecutar**. Se abre una lista.
+2. Elegí `activarRecordatorio`.
+3. Tocá **Ejecutar** y esperá a que abajo diga *Se completó la ejecución*.
+
+![Elegir activarRecordatorio en la lista y tocar Ejecutar](assets/install/es-8.png)
+
+Se hace una sola vez. Desde ahí, la app revisa todos los días cerca de las 8 de la mañana y te escribe solo si hay un cobro en 2 días.
 
 ## 5. Publicá la app solo para vos
 
