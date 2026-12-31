@@ -1,3 +1,4 @@
+// Hecho por José Cabral Ferraro · Licencia MIT · github.com/josecabfe/personal-finance-app
 // COMPLETÁ SOLO ESTOS DOS DATOS: PLANILLA_ID y MI_MAIL / FILL IN ONLY THESE TWO VALUES
 
 // ===== Configuración general =====
