@@ -2,7 +2,7 @@
 
 **A private, zero-cost app for the phone: log an expense in a few taps, see where the money goes, and get an email before a subscription is charged.**
 
-### [▶ See the project and try the demo](https://josecabfe.github.io/personal-finance-app/?lang=en) · [Versión en español](https://josecabfe.github.io/personal-finance-app/?lang=es)
+### [▶ See the project and try the demo](https://josecabfe.github.io/personal-finance-app/?lang=en) · [Leelo en español](README.es.md)
 
 [![The demo: the app on the left, the spreadsheet rows it writes on the right](assets/dashboard.png)](https://josecabfe.github.io/personal-finance-app/?lang=en)
 

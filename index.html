@@ -198,7 +198,7 @@
       <h1 class="i-en"><span class="l1">How I built my own finance app</span><span class="l2">on top of a spreadsheet.</span></h1>
       <h1 class="i-es"><span class="l1">Cómo hice mi propia app de finanzas</span><span class="l2">sobre una planilla.</span></h1>
       <p class="lede i-en">I wanted to log an expense from my phone in a few taps and still own the data. So I built a small app that <strong>saves every entry in a Google Sheet</strong>, shows where the money goes and warns me before a subscription is charged.</p>
-      <p class="lede i-es">Quería anotar un gasto desde el celular en pocos toques y que los datos siguieran siendo míos. Hice una app chica que <strong>guarda cada movimiento en una planilla de Google</strong>, muestra en qué se va la plata y avisa antes de que se cobre una suscripción.</p>
+      <p class="lede i-es">Quería anotar los gastos desde el celular sin perder tiempo y tener los datos en un lugar mío. Así que hice una app chica que <strong>guarda todo en una planilla de Google</strong>, me muestra en qué se va la plata y me avisa antes de que me cobren una suscripción.</p>
       <p class="byline">José Cabral Ferraro · <span class="i-en">Data &amp; Process Analyst</span><span class="i-es">Analista de Datos y Procesos</span> · <a href="https://www.linkedin.com/in/jose-cabral-ferraro/">LinkedIn</a></p>
       <div class="stats i-en">
         <div class="stat"><p class="n">3</p><p class="l">screens: expenses, monthly summary, subscriptions</p></div>
@@ -208,9 +208,9 @@
       </div>
       <div class="stats i-es">
         <div class="stat"><p class="n">3</p><p class="l">pantallas: gastos, resumen del mes, suscripciones</p></div>
-        <div class="stat"><p class="n">4</p><p class="l">pestañas de una planilla son <strong>toda la base de datos</strong></p></div>
+        <div class="stat"><p class="n">4</p><p class="l">pestañas de una planilla: <strong>esa es toda la base de datos</strong></p></div>
         <div class="stat"><p class="n">2 días</p><p class="l">de aviso por mail antes de cada cobro</p></div>
-        <div class="stat"><p class="n">$0</p><p class="l">de costo: sin servidor ni servicios pagos</p></div>
+        <div class="stat"><p class="n">$0</p><p class="l">por mes: no usa servidor propio ni servicios pagos</p></div>
       </div>
     </div>
   </section>
@@ -222,14 +222,14 @@
         <p class="sub"><span class="q">“Where did the money go this month?”</span>This is the real app running on a pretend spreadsheet. <strong>Save an expense and watch the new row appear.</strong> Nothing leaves your browser.</p>
       </div>
       <div class="center i-es">
-        <h2>Probala <span class="accent">vos mismo.</span></h2>
-        <p class="sub"><span class="q">“¿En qué se fue la plata este mes?”</span>Es la app real sobre una planilla simulada. <strong>Guardá un gasto y mirá cómo aparece la fila nueva.</strong> Nada sale de tu navegador.</p>
+        <h2>Probala <span class="accent">acá.</span></h2>
+        <p class="sub"><span class="q">“¿En qué se fue la plata este mes?”</span>Esta es la app real, conectada a una planilla simulada. <strong>Guardá un gasto y vas a ver aparecer la fila.</strong> Lo que cargues no sale de tu navegador.</p>
       </div>
       <div class="demo-grid">
         <div class="phone"><iframe id="app" title="App demo"></iframe></div>
         <div class="tile side">
           <div class="side-head">
-            <p class="label-caps"><span class="i-en">The spreadsheet behind it</span><span class="i-es">La planilla que hay detrás</span></p>
+            <p class="label-caps"><span class="i-en">The spreadsheet behind it</span><span class="i-es">Lo que se guarda en la planilla</span></p>
             <button class="btn" id="reset" type="button"><span class="i-en">Reset demo</span><span class="i-es">Reiniciar demo</span></button>
           </div>
           <div class="table-wrap">
@@ -238,7 +238,7 @@
               <tbody id="rows"></tbody>
             </table>
           </div>
-          <p class="hint"><span class="i-en">Fictional data. Amounts are in Paraguayan guaraníes (Gs.).</span><span class="i-es">Datos ficticios. Importes en guaraníes (Gs.).</span></p>
+          <p class="hint"><span class="i-en">Fictional data. Amounts are in Paraguayan guaraníes (Gs.).</span><span class="i-es">Los datos son inventados. Los importes están en guaraníes (Gs.).</span></p>
           <h3 style="margin-top:28px"><span class="i-en">Things to try</span><span class="i-es">Para probar</span></h3>
           <ul class="list i-en">
             <li>Type an amount, tap a category and save. The categories used most come first.</li>
@@ -248,7 +248,7 @@
           <ul class="list i-es">
             <li>Escribí un importe, tocá una categoría y guardá. Las más usadas aparecen primero.</li>
             <li>Abrí <strong>Ingresos</strong> para ver el balance del mes y los gastos por categoría.</li>
-            <li>Abrí <strong>Suscrip.</strong> y marcá un pago: agrega el gasto y corre la próxima fecha.</li>
+            <li>Abrí <strong>Suscrip.</strong> y marcá un cobro como pagado: se anota el gasto y cambia la próxima fecha.</li>
           </ul>
         </div>
       </div>
@@ -262,8 +262,8 @@
         <p class="sub"><span class="q">“What is the least I need to build?”</span>The app does the daily things fast. <strong>Everything else is done in the spreadsheet.</strong></p>
       </div>
       <div class="center i-es">
-        <h2>Simple <span class="accent">a propósito.</span></h2>
-        <p class="sub"><span class="q">“¿Qué es lo mínimo que necesito hacer?”</span>La app resuelve rápido lo de todos los días. <strong>Lo demás se hace en la planilla.</strong></p>
+        <h2>Lo justo <span class="accent">y necesario.</span></h2>
+        <p class="sub"><span class="q">“¿Qué es lo mínimo que necesito?”</span>En la app hago lo de todos los días. <strong>Para lo demás ya está la planilla.</strong></p>
       </div>
       <ol class="steps6 i-en">
         <li><strong>The sheet is the admin panel</strong><p>Fixing, deleting or adding a category happens there. No extra screens to build or maintain.</p></li>
@@ -274,12 +274,12 @@
         <li><strong>Tested rules</strong><p>Automatic checks cover access, payments, dates and reminders, using the same code as the app.</p></li>
       </ol>
       <ol class="steps6 i-es">
-        <li><strong>La planilla es el panel</strong><p>Corregir, borrar o agregar una categoría se hace ahí. No hay pantallas extra que construir ni mantener.</p></li>
-        <li><strong>Acepta cambios a mano</strong><p>La app saltea filas incompletas y completa los ID que falten, así un cambio manual no la rompe.</p></li>
-        <li><strong>Sin pagos dobles</strong><p>Cada cobro se registra una sola vez, aunque se toque dos veces el botón.</p></li>
-        <li><strong>Privada por diseño</strong><p>Publicada para una sola cuenta de Google, y cada función verifica quién la llama.</p></li>
-        <li><strong>Siempre en el día de hoy</strong><p>El celular deja las apps dormidas en memoria. Se recarga al cambiar el día, para no guardar con otra fecha.</p></li>
-        <li><strong>Reglas probadas</strong><p>Controles automáticos de acceso, pagos, fechas y recordatorios, con el mismo código de la app.</p></li>
+        <li><strong>Se edita en la planilla</strong><p>Ahí corrijo, borro o agrego categorías. No hizo falta armar más pantallas para eso.</p></li>
+        <li><strong>Se puede tocar a mano</strong><p>Si una fila está incompleta, la app la saltea. Si falta un ID, lo completa.</p></li>
+        <li><strong>Sin pagos dobles</strong><p>Cada cobro se anota una sola vez, aunque toque dos veces el botón.</p></li>
+        <li><strong>Solo entro yo</strong><p>Está publicada para una sola cuenta de Google y, además, cada función revisa quién la está usando.</p></li>
+        <li><strong>Siempre con la fecha de hoy</strong><p>El celular deja las apps abiertas en segundo plano. Esta se recarga cuando cambia el día, así no guarda un gasto con la fecha de ayer.</p></li>
+        <li><strong>Con pruebas automáticas</strong><p>Revisan el acceso, los pagos, las fechas y los avisos, con el mismo código que usa la app.</p></li>
       </ol>
     </div>
   </section>
@@ -305,29 +305,29 @@
       </div>
       <div class="i-es">
       <h2>Qué <span class="accent">hice.</span></h2>
-      <p class="sub">Desde la idea hasta una app que uso en mi propio celular.</p>
+      <p class="sub">Empezó como una idea y hoy la uso en mi celular.</p>
       <ul class="skills">
-        <li>Requisitos y alcance</li><li>Modelo de datos en Google Sheets</li><li>Limpieza e importación de extractos</li><li>Google Apps Script / JavaScript</li><li>Diseño para celular</li><li>Visualización de datos</li><li>Control de acceso</li>
+        <li>Requisitos y alcance</li><li>Modelo de datos en Google Sheets</li><li>Limpieza e importación de extractos bancarios</li><li>Google Apps Script / JavaScript</li><li>Diseño para celular</li><li>Visualización de datos</li><li>Control de acceso</li>
       </ul>
       <details style="text-align:left">
         <summary>Detalles técnicos</summary>
         <ul>
-          <li>Backend en Google Apps Script (JavaScript V8), con un candado para que dos guardados no se pisen.</li>
+          <li>Backend en Google Apps Script (JavaScript V8), con un bloqueo para que dos guardados no se pisen.</li>
           <li>Frontend en HTML/CSS/JavaScript puro. Chart.js se carga solo al abrir el gráfico.</li>
-          <li>Una sola llamada trae todo lo necesario al abrir; los meses anteriores se piden cuando hacen falta y quedan en memoria.</li>
-          <li>Las transferencias entre mis propias cuentas se detectaron y quedaron fuera de la importación, para no contarlas como gasto.</li>
-          <li>El demo se genera con el código fuente de la app y un reemplazo en memoria de los servicios de Google.</li>
+          <li>Al abrir, una sola llamada trae todo lo necesario. Los meses anteriores se piden recién cuando los miro y quedan en memoria.</li>
+          <li>Al importar los extractos dejé afuera las transferencias entre mis propias cuentas, porque no son gastos.</li>
+          <li>El demo sale del mismo código de la app. Lo único simulado son los servicios de Google.</li>
         </ul>
       </details>
       </div>
-      <p style="margin:32px 0 0"><a href="https://github.com/josecabfe/personal-finance-app"><span class="i-en">See the code and install your own ›</span><span class="i-es">Ver el código e instalar la tuya ›</span></a></p>
+      <p style="margin:32px 0 0"><a class="i-en" href="https://github.com/josecabfe/personal-finance-app">See the code and install your own ›</a><a class="i-es" href="https://github.com/josecabfe/personal-finance-app/blob/main/README.es.md">Ver el código o instalar la tuya ›</a></p>
     </div>
   </section>
 
   <footer>
     <div class="inner">
       <p class="i-en">This is an app I use myself. No real amounts, accounts or subscriptions are shown: all the data in the demo is fictional, and the categories are generic.</p>
-      <p class="i-es">Es una app que uso yo. No se muestran importes, cuentas ni suscripciones reales: todos los datos del demo son ficticios y las categorías son genéricas.</p>
+      <p class="i-es">Esta app la uso yo, pero acá no hay importes, cuentas ni suscripciones reales. Los datos del demo son inventados y las categorías son genéricas.</p>
       <p>José Cabral Ferraro · <a href="https://www.linkedin.com/in/jose-cabral-ferraro/">LinkedIn</a> · <a href="https://github.com/josecabfe">GitHub</a></p>
     </div>
   </footer>
