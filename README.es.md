@@ -40,7 +40,7 @@ Una vez por día la app revisa las suscripciones y, si falta poco para un cobro,
 ## Privacidad y seguridad
 
 - La app está publicada para **una sola cuenta de Google** (`access: MYSELF`).
-- Por las dudas, cada función que se puede llamar desde la pantalla también revisa el mail de quien entró.
+- Por las dudas, cada función que lee o guarda datos también revisa el mail de quien entró.
 - El servidor vuelve a controlar importes, fechas y categorías. Si llegan dos guardados juntos, los hace de a uno.
 - En este repositorio no hay datos reales. El ID y el mail de `app/Config.js` son de ejemplo, y `.clasp.json` queda afuera.
 

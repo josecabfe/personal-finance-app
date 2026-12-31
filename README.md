@@ -38,7 +38,7 @@ A daily check sends one email 2 days before a subscription is charged.
 ## Privacy and security
 
 - The web app is published for **one Google account only** (`access: MYSELF`).
-- As a second lock, every function that can be called from the screen checks the signed-in email.
+- As a second lock, every function that reads or saves data checks the signed-in email.
 - Amounts, dates and categories are checked again on the server, and saves take turns so they can't collide.
 - This repository has no real data: the ID and email in `app/Config.js` are placeholders, and `.clasp.json` is ignored.
 
