@@ -1,4 +1,4 @@
-# How I built my own finance app on top of a spreadsheet
+# How I built my own finance app with Google Sheets
 
 **A private, zero-cost app for the phone: log an expense in a few taps, see where the money goes, and get an email before a subscription is charged.**
 

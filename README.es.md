@@ -1,4 +1,4 @@
-# Cómo hice mi propia app de finanzas sobre una planilla
+# Cómo hice mi propia app de finanzas con Google Sheets
 
 **Una app privada y sin costo para el celular. Anoto un gasto en segundos, veo en qué se me va la plata y me llega un mail antes de que me cobren una suscripción.**
 
