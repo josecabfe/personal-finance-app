@@ -16,9 +16,9 @@ Mirá la dirección, arriba. Lo que está entre `/d/` y `/edit` es el **ID** de 
 
 ![El ID está en la dirección de la planilla, entre /d/ y /edit](assets/install/es-1.png)
 
-## 2. Pegá los dos archivos
+## 2. Pegá el código en Apps Script
 
-Se abre una pestaña con un editor. Ahí van estos dos archivos. Para copiar cada uno, abrí el link y tocá el botón de copiar (los dos cuadraditos, arriba a la derecha del código).
+Se abre una pestaña con **Apps Script**, el editor de Google donde va el código de la app. Ahí tenés que pegar estos dos archivos. Para copiar cada uno, abrí el link y tocá el botón de copiar (los dos cuadraditos, arriba a la derecha del código).
 
 1. **[Codigo.gs](install/Codigo.gs):** borrá lo que haya en `Código.gs` y pegalo ahí.
 2. **[Index.html](install/Index.html):** tocá el **+** que está al lado de *Archivos*, elegí **HTML** y escribí `Index`, con mayúscula y sin `.html`. Borrá lo que aparezca y pegalo.

@@ -16,9 +16,9 @@ Look at the address bar. The part between `/d/` and `/edit` is the **ID** of you
 
 ![The ID is in the spreadsheet address, between /d/ and /edit](assets/install/en-1.png)
 
-## 2. Paste the two files
+## 2. Paste the code into Apps Script
 
-A tab with an editor opens. These two files go there. To copy each one, open the link and click the copy button (two small squares, at the top right of the code).
+A tab opens with **Apps Script**, the Google editor where the app’s code goes. Paste these two files there. To copy each one, open the link and click the copy button (two small squares, at the top right of the code).
 
 1. **[Codigo.gs](install/Codigo.gs):** delete what is in `Code.gs` and paste it there.
 2. **[Index.html](install/Index.html):** click the **+** next to *Files*, choose **HTML** and type `Index`, with a capital I and without `.html`. Delete what appears and paste it.
