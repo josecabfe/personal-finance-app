@@ -117,6 +117,16 @@ Listo. Cargá un gasto de prueba y fijate que aparezca en la pestaña `Movimient
 
 ## Cambiar la moneda más adelante
 
-Cambiá `MONEDA` y `DECIMALES` en `Código.gs`, guardá, ejecutá `crearEstructura` otra vez y publicá una **Nueva versión** (**Implementar → Gestionar implementaciones → lápiz**). Los importes que ya cargaste no se convierten: solo cambia cómo se ven.
+1. En tu planilla, abrí **Extensiones → Apps Script**. En `Código.gs`, cambiá `MONEDA` y `DECIMALES`, y guardá con **Ctrl + S**.
+
+   ![Las dos líneas de la moneda, con euros como ejemplo](assets/install/es-9.png)
+
+2. Elegí `crearEstructura` y tocá **Ejecutar**, igual que en el paso 4. No borra nada: solo actualiza el formato de los importes.
+
+3. Tocá **Implementar → Gestionar implementaciones** y publicá una versión nueva. El link de tu app no cambia.
+
+   ![Tocar el lápiz, elegir Nueva versión y tocar Implementar](assets/install/es-10.png)
+
+Los importes que ya cargaste no se convierten: solo cambia cómo se ven.
 
 El punto o la coma de los números depende del país de tu planilla. Se cambia en la planilla, en **Archivo → Configuración**.

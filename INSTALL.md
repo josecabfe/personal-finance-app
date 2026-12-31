@@ -117,6 +117,16 @@ Done. Save a test expense and check that it shows up in the `Movimientos` tab. Y
 
 ## Changing the currency later
 
-Change `MONEDA` and `DECIMALES` in `Code.gs`, save, run `crearEstructura` again and publish a **New version** (**Deploy → Manage deployments → pencil**). Amounts you have already saved are not converted: only the way they look changes.
+1. In your spreadsheet, open **Extensions → Apps Script**. In `Code.gs`, change `MONEDA` and `DECIMALES`, and save with **Ctrl + S**.
+
+   ![The two currency lines, with euros as an example](assets/install/en-9.png)
+
+2. Choose `crearEstructura` and click **Run**, as in step 4. It doesn't delete anything: it only updates the format of the amounts.
+
+3. Click **Deploy → Manage deployments** and publish a new version. Your app's link stays the same.
+
+   ![Click the pencil, choose New version and click Deploy](assets/install/en-10.png)
+
+Amounts you have already saved are not converted: only the way they look changes.
 
 Whether numbers use a point or a comma depends on your spreadsheet's country. Change it in the spreadsheet, under **File → Settings**.
