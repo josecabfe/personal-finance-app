@@ -2,7 +2,7 @@
 
 No hace falta saber programar: es copiar, pegar y completar dos datos. Necesitás una cuenta de Google y una computadora. El celular recién se usa al final.
 
-La app queda en tu cuenta. Tus gastos se guardan en una planilla tuya y no pasan por mí.
+**La app queda en tu cuenta. Tus gastos se guardan en una planilla en tu propio Drive** y no pasan por mí.
 
 *Las imágenes son dibujos para guiarte. En tu pantalla los botones pueden verse un poco distintos o tener otro nombre parecido.*
 

@@ -2,7 +2,7 @@
 
 No coding needed: you copy, paste and fill in two values. You need a Google account and a computer. The phone comes in at the end.
 
-The app lives in your own account. Your expenses are saved in your own spreadsheet and never pass through me.
+**The app lives in your own account. Your expenses are saved in a spreadsheet in your own Drive** and never pass through me.
 
 *The pictures are drawings to guide you. Buttons may look slightly different on your screen. The app itself is in Spanish.*
 

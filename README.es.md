@@ -68,6 +68,8 @@ Las pruebas se corren con `node scripts/test.js` y el demo se vuelve a generar c
 
 Son dos archivos para pegar y dos datos para completar. No hace falta saber programar.
 
+La app queda en tu cuenta. Tus gastos se guardan en una planilla en tu propio Drive.
+
 ### [📖 Guía paso a paso, con imágenes](INSTALAR.md)
 
 *Si ya trabajás con [clasp](https://github.com/google/clasp), también podés subir la carpeta `app/`. En ese caso, completá los datos en `app/Config.js`.*

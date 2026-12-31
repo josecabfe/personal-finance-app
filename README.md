@@ -66,6 +66,8 @@ Run the checks with `node scripts/test.js` and rebuild the demo with `node scrip
 
 Two files to paste and two values to fill in. No coding needed.
 
+The app lives in your own account. Your expenses are saved in a spreadsheet in your own Drive.
+
 ### [📖 Step-by-step guide, with pictures](INSTALL.md)
 
 *If you already use [clasp](https://github.com/google/clasp), you can push the `app/` folder instead. In that case, fill in the values in `app/Config.js`.*
