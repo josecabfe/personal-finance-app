@@ -80,10 +80,10 @@ La app se guía por la posición de las columnas, así que no les cambies el ord
 
 | Pestaña | Columnas |
 |---|---|
-| `Movimientos` | ID · Fecha · Tipo · Categoría · Descripción · Importe (PYG) · Creado |
+| `Movimientos` | ID · Fecha · Tipo · Categoría · Descripción · Importe · Creado |
 | `Categorías` | Categoría · Tipo · Activa (casilla) · Ícono (emoji opcional) |
-| `Suscripciones` | ID · Nombre · Importe (PYG) · Frecuencia · Próximo cobro · Estado · Medio de pago · Categoría · Notas |
-| `Pagos de suscripciones` | ID · Fecha de pago · ID suscripción · Suscripción · Importe (PYG) · Vencimiento cubierto · ID movimiento · Creado |
+| `Suscripciones` | ID · Nombre · Importe · Frecuencia · Próximo cobro · Estado · Medio de pago · Categoría · Notas |
+| `Pagos de suscripciones` | ID · Fecha de pago · ID suscripción · Suscripción · Importe · Vencimiento cubierto · ID movimiento · Creado |
 
 `Tipo` puede ser `Gasto` o `Ingreso`. `Frecuencia`, `Mensual` o `Anual`. `Estado`, `Activa`, `Pausada` o `Cancelada`.
 

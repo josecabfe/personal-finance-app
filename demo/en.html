@@ -113,8 +113,8 @@
     <div class="card oscura">
       <span class="punto"></span>
       <div class="etq">Spent today</div>
-      <div class="total"><small>Gs.</small><span id="totHoy">0</span></div>
-      <div class="sub">This month: <b id="totMes">Gs. 0</b></div>
+      <div class="total"><small class="moneda"></small><span id="totHoy">0</span></div>
+      <div class="sub">This month: <b id="totMes">0</b></div>
     </div>
     <div class="card" id="formGasto"></div>
     <h3>Latest entries</h3>
@@ -131,7 +131,7 @@
 
     <div class="card oscura">
       <div class="etq">Monthly balance</div>
-      <div class="total"><small>Gs.</small><span id="balance">0</span></div>
+      <div class="total"><small class="moneda"></small><span id="balance">0</span></div>
       <div class="dos">
         <div><div class="etq">Income</div><b class="lima" id="resIng">0</b></div>
         <div><div class="etq">Expenses</div><b id="resGas">0</b></div>
@@ -162,7 +162,7 @@
   <section id="suscripciones" class="vista">
     <div class="card oscura">
       <div class="etq">Due this month</div>
-      <div class="total"><small>Gs.</small><span id="susPend">0</span></div>
+      <div class="total"><small class="moneda"></small><span id="susPend">0</span></div>
       <div class="sub" id="susSub"></div>
     </div>
 
@@ -187,7 +187,7 @@
   <div class="panel" id="panelPago">
     <b id="pagoTitulo"></b>
     <div class="suave" id="pagoVence"></div>
-    <div class="importe"><span>Gs.</span><input id="pagoImporte" inputmode="numeric" autocomplete="off"></div>
+    <div class="importe"><span class="moneda"></span><input id="pagoImporte" inputmode="numeric" autocomplete="off"></div>
     <div class="campos"><input id="pagoFecha" type="date"></div>
     <button class="guardar" id="pagoOk">Confirm payment</button>
     <button class="cancelar" id="pagoCancelar">Cancel</button>
@@ -236,7 +236,7 @@ function crearGoogleFalso(email) {
     insertSheet: n => (hojas[n] = crearHoja(n)),
     getSheets: () => Object.values(hojas),
     deleteSheet: h => { delete hojas[h.getName()]; },
-    setSpreadsheetTimeZone() {}, setSpreadsheetLocale() {}
+    setSpreadsheetTimeZone() {}, getSpreadsheetLocale: () => 'en_US'
   };
   const validacion = { requireValueInList: () => validacion, requireValueInRange: () => validacion, setAllowInvalid: () => validacion, build: () => ({}) };
   const dos = n => String(n).padStart(2, '0');
@@ -339,6 +339,9 @@ const { SpreadsheetApp, Session, LockService, Utilities, MailApp, ScriptApp, Htm
 const PLANILLA_ID = 'ID_DE_TU_PLANILLA';
 // El único mail que puede usar la app (en minúsculas). También recibe los recordatorios.
 const MI_MAIL = 'tu-mail@example.com';
+// Moneda: el símbolo que se muestra ('$', '€', 'US$'...) y cuántos decimales usa (0 o 2)
+const MONEDA = 'Gs.';
+const DECIMALES = 0;
 const TZ = 'America/Asuncion';
 
 const HOJAS = {
@@ -358,6 +361,16 @@ function exigirDueno_() {
 
 function libro_() {
   return SpreadsheetApp.openById(PLANILLA_ID);
+}
+
+// Punto o coma en los números: según el país de la planilla (Archivo > Configuración)
+function region_() {
+  return String(libro_().getSpreadsheetLocale() || 'es').replace('_', '-');
+}
+
+function redondear_(n) {
+  const f = Math.pow(10, DECIMALES);
+  return Math.round(Number(n) * f) / f;
 }
 
 function hoja_(nombre) {
@@ -404,6 +417,7 @@ function obtenerDatosIniciales() {
   return {
     usuario: email,
     hoy: hoy,
+    moneda: { simbolo: MONEDA, decimales: DECIMALES, region: region_() },
     categorias: leerCategorias_(movs),
     mes: movs.filter(function (m) { return m.fecha.slice(0, 7) === hoy.slice(0, 7); }),
     ultimos: movs.slice(-10).reverse(),
@@ -424,7 +438,7 @@ function guardarMovimiento(datos) {
   exigirDueno_();
   const tipo = datos && datos.tipo;
   if (tipo !== 'Gasto' && tipo !== 'Ingreso') throw new Error('Tipo inválido.');
-  const importe = Math.round(Number(datos.importe));
+  const importe = redondear_(datos.importe);
   if (!(importe > 0)) throw new Error('El importe tiene que ser mayor a 0.');
   const categoria = String(datos.categoria || '').trim();
   const validas = leerCategorias_([]).filter(function (c) { return c.tipo === tipo; })
@@ -492,7 +506,7 @@ function leerCategorias_(movs) {
 // "vencimiento" tiene que coincidir con el Próximo cobro actual: así un doble toque no paga dos veces.
 function marcarPagado(datos) {
   exigirDueno_();
-  const importe = Math.round(Number(datos && datos.importe));
+  const importe = redondear_(datos && datos.importe);
   if (!(importe > 0)) throw new Error('El importe tiene que ser mayor a 0.');
   const fechaPago = fechaDesdeTexto_(datos.fechaPago);
 
@@ -586,12 +600,15 @@ function enviarRecordatorios() {
   const vencen = leerSuscripciones_().filter(function (s) { return s.estado === 'Activa' && s.proximo === fecha; });
   if (!vencen.length) return;
 
-  const gs = function (n) { return 'Gs. ' + Number(n).toLocaleString('en-US'); };
+  const region = region_();
+  const plata = function (n) {
+    return MONEDA + ' ' + Number(n).toLocaleString(region, { minimumFractionDigits: DECIMALES, maximumFractionDigits: DECIMALES });
+  };
   const total = vencen.reduce(function (t, s) { return t + s.importe; }, 0);
   const dia = Utilities.formatDate(objetivo, TZ, 'dd/MM');
   const filas = vencen.map(function (s) {
     return '<tr><td style="padding:6px 12px 6px 0"><b>' + s.nombre + '</b>' + (s.medio ? ' · ' + s.medio : '') +
-      '</td><td style="padding:6px 0;text-align:right">' + gs(s.importe) + '</td></tr>';
+      '</td><td style="padding:6px 0;text-align:right">' + plata(s.importe) + '</td></tr>';
   }).join('');
 
   MailApp.sendEmail({
@@ -600,7 +617,7 @@ function enviarRecordatorios() {
     htmlBody: '<div style="font-family:sans-serif;color:#16231b">' +
       '<p>En ' + DIAS_AVISO + ' días (' + dia + ') se cobra:</p>' +
       '<table style="border-collapse:collapse">' + filas + '</table>' +
-      (vencen.length > 1 ? '<p><b>Total: ' + gs(total) + '</b></p>' : '') +
+      (vencen.length > 1 ? '<p><b>Total: ' + plata(total) + '</b></p>' : '') +
       '<p style="color:#6f7a72">Cuando se cobre, marcalo como pagado en la app.</p></div>'
   });
 }
@@ -617,10 +634,10 @@ function activarRecordatorio() {
 
 // ===== Instalación: ejecutar crearEstructura() una vez desde el editor =====
 const COLUMNAS = {
-  'Movimientos': ['ID', 'Fecha', 'Tipo', 'Categoría', 'Descripción', 'Importe (PYG)', 'Creado'],
+  'Movimientos': ['ID', 'Fecha', 'Tipo', 'Categoría', 'Descripción', 'Importe', 'Creado'],
   'Categorías': ['Categoría', 'Tipo', 'Activa', 'Ícono'],
-  'Suscripciones': ['ID', 'Nombre', 'Importe (PYG)', 'Frecuencia', 'Próximo cobro', 'Estado', 'Medio de pago', 'Categoría', 'Notas'],
-  'Pagos de suscripciones': ['ID', 'Fecha de pago', 'ID suscripción', 'Suscripción', 'Importe (PYG)', 'Vencimiento cubierto', 'ID movimiento', 'Creado']
+  'Suscripciones': ['ID', 'Nombre', 'Importe', 'Frecuencia', 'Próximo cobro', 'Estado', 'Medio de pago', 'Categoría', 'Notas'],
+  'Pagos de suscripciones': ['ID', 'Fecha de pago', 'ID suscripción', 'Suscripción', 'Importe', 'Vencimiento cubierto', 'ID movimiento', 'Creado']
 };
 
 const CATEGORIAS_INICIALES = {
@@ -635,7 +652,6 @@ function crearEstructura() {
   exigirDueno_();
   const ss = libro_();
   ss.setSpreadsheetTimeZone(TZ);
-  ss.setSpreadsheetLocale('es_PY');
 
   Object.keys(COLUMNAS).forEach(function (nombre) {
     let h = ss.getSheetByName(nombre) || ss.insertSheet(nombre);
@@ -672,7 +688,7 @@ function crearEstructura() {
 function aplicarFormatos_(ss) {
   const filas = 2000;
   const fecha = 'dd/mm/yyyy';
-  const monto = '#,##0';
+  const monto = '#,##0' + (DECIMALES ? '.' + '0'.repeat(DECIMALES) : '');
   const lista = function (valores) {
     return SpreadsheetApp.newDataValidation().requireValueInList(valores, true).setAllowInvalid(false).build();
   };
@@ -743,8 +759,18 @@ document.addEventListener('click', e => {
 </script>
 <script>
   const $ = id => document.getElementById(id);
-  const fmt = n => Number(n).toLocaleString('en-US');
+  // Símbolo, decimales y punto o coma: llegan del servidor (ver MONEDA y DECIMALES en Config)
+  let moneda = { simbolo:'', decimales:0, region:'es' };
+  const fmt = n => Number(n).toLocaleString(moneda.region, { minimumFractionDigits:moneda.decimales, maximumFractionDigits:moneda.decimales, useGrouping:'always' });
+  const plata = n => moneda.simbolo + ' ' + fmt(n);
+  // Los importes se escriben solo con números: con 2 decimales, 1250 es 12,50
+  const leerImporte = campo => Number(campo.value.replace(/\D/g, '')) / 10 ** moneda.decimales || 0;
+  const alEscribirImporte = e => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12);
+    const n = leerImporte(e.target); e.target.value = n ? fmt(n) : '';
+  };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const plataHtml = n => esc(plata(n));
   const MESES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const DIAS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   // Ícono y color por categoría (el ícono se puede cambiar en la columna D de Categorías)
@@ -778,7 +804,7 @@ document.addEventListener('click', e => {
   // ===== Formulario reutilizable (gasto e ingreso) =====
   function crearFormulario(caja, tipo) {
     caja.innerHTML = `
-      <div class="importe"><span>Gs.</span><input class="f-imp" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+      <div class="importe"><span class="moneda"></span><input class="f-imp" inputmode="numeric" placeholder="0" autocomplete="off"></div>
       <div class="chips f-chips"></div>
       <div class="campos">
         <input class="f-fecha" type="date">
@@ -788,14 +814,10 @@ document.addEventListener('click', e => {
       <div class="aviso f-aviso"></div>`;
     const q = s => caja.querySelector(s);
     const f = { categoria:'', guardando:false };
-    const importe = () => Number(q('.f-imp').value.replace(/\D/g, '')) || 0;
+    const importe = () => leerImporte(q('.f-imp'));
     const validar = () => { q('.f-btn').disabled = f.guardando || !importe() || !f.categoria; };
 
-    q('.f-imp').addEventListener('input', e => {
-      const n = e.target.value.replace(/\D/g, '').slice(0, 12);
-      e.target.value = n ? fmt(Number(n)) : '';
-      validar();
-    });
+    q('.f-imp').addEventListener('input', e => { alEscribirImporte(e); validar(); });
 
     function pintarChips() {
       q('.f-chips').innerHTML = estado.categorias.filter(c => c.tipo === tipo)
@@ -813,7 +835,7 @@ document.addEventListener('click', e => {
       const fin = () => { f.guardando = false; q('.f-btn').textContent = 'Save'; validar(); };
       google.script.run.withSuccessHandler(m => {
         agregarMovimiento(m);
-        toast('✓ Saved: Gs. ' + fmt(m.importe) + ' in ' + m.categoria);
+        toast('✓ Saved: ' + plata(m.importe) + ' in ' + m.categoria);
         q('.f-imp').value = ''; q('.f-desc').value = ''; q('.f-fecha').value = estado.hoy;
         f.categoria = ''; q('.f-chips').querySelectorAll('.chip').forEach(x => x.classList.remove('sel'));
         fin();
@@ -843,14 +865,14 @@ document.addEventListener('click', e => {
     return `<div class="mov">
       <div class="ico ${ing ? 'ing' : ''}">${esc(icono(m.categoria))}</div>
       <div class="info"><div><b>${esc(m.categoria)}</b></div><div>${detalle || '&nbsp;'}</div></div>
-      <div class="monto ${ing ? 'ing' : ''}">${ing ? '+' : ''}Gs. ${fmt(m.importe)}</div>
+      <div class="monto ${ing ? 'ing' : ''}">${ing ? '+' : ''}${plataHtml(m.importe)}</div>
     </div>`;
   }
 
   function pintarInicio() {
     const gastos = (estado.meses[mesDe(estado.hoy)] || []).filter(m => m.tipo === 'Gasto');
     $('totHoy').textContent = fmt(gastos.filter(m => m.fecha === estado.hoy).reduce((s, m) => s + m.importe, 0));
-    $('totMes').textContent = 'Gs. ' + fmt(gastos.reduce((s, m) => s + m.importe, 0));
+    $('totMes').textContent = plata(gastos.reduce((s, m) => s + m.importe, 0));
     $('lista').innerHTML = estado.ultimos.length ? estado.ultimos.map(m => filaMov(m, true)).join('')
       : '<div class="vacio">No entries yet.</div>';
   }
@@ -888,8 +910,8 @@ document.addEventListener('click', e => {
     const suma = t => movs.filter(x => x.tipo === t).reduce((s, x) => s + x.importe, 0);
     const ing = suma('Ingreso'), gas = suma('Gasto');
     $('balance').textContent = (ing - gas < 0 ? '−' : '') + fmt(Math.abs(ing - gas));
-    $('resIng').textContent = 'Gs. ' + fmt(ing);
-    $('resGas').textContent = 'Gs. ' + fmt(gas);
+    $('resIng').textContent = plata(ing);
+    $('resGas').textContent = plata(gas);
     pintarGrafico(movs);
     pintarHistorial();
   }
@@ -905,7 +927,7 @@ document.addEventListener('click', e => {
         const d = new Date(dia + 'T12:00:00');
         const delDia = movs.filter(x => x.fecha === dia && x.tipo === 'Gasto').reduce((s, x) => s + x.importe, 0);
         html += `<div class="dia"><span>${dia === estado.hoy ? 'Today' : DIAS[d.getDay()] + ' ' + dia.slice(8, 10) + '/' + dia.slice(5, 7)}</span>
-                 <span>${delDia ? 'Spent: Gs. ' + fmt(delDia) : ''}</span></div>`;
+                 <span>${delDia ? 'Spent: ' + plataHtml(delDia) : ''}</span></div>`;
       }
       html += filaMov(m, false);
     });
@@ -964,7 +986,7 @@ document.addEventListener('click', e => {
             legend: { display: false },
             tooltip: { callbacks: { label: c => {
               const t = c.chart.data.datasets[0].data.reduce((s, v) => s + v, 0);
-              return 'Gs. ' + fmt(c.raw) + ' (' + Math.round(c.raw / t * 100) + '%)';
+              return plata(c.raw) + ' (' + Math.round(c.raw / t * 100) + '%)';
             } } }
           }
         }
@@ -1020,7 +1042,7 @@ document.addEventListener('click', e => {
     const partes = [];
     if (vencidas) partes.push('<b>' + vencidas + '</b> ' + (vencidas === 1 ? 'overdue' : 'overdue'));
     if (semana) partes.push('<b>' + semana + '</b> due in 7 days');
-    partes.push('Paid this month: <b>Gs. ' + fmt(pagadoMes) + '</b>');
+    partes.push('Paid this month: <b>' + plataHtml(pagadoMes) + '</b>');
     $('susSub').innerHTML = partes.join(' · ');
     pintarCalendario();
     pintarProximos();
@@ -1047,8 +1069,8 @@ document.addEventListener('click', e => {
       estado.calSel = estado.calSel === b.dataset.f ? '' : b.dataset.f; pintarCalendario();
     });
     const sel = estado.calSel;
-    const items = pend.filter(o => o.fecha === sel).map(o => `<div><span>${esc(o.sub.nombre)}</span><span>Gs. ${fmt(o.sub.importe)} · to pay</span></div>`)
-      .concat(pagos.filter(x => x.vencimiento === sel).map(x => `<div><span>${esc(x.nombre)}</span><span>Gs. ${fmt(x.importe)} · paid</span></div>`));
+    const items = pend.filter(o => o.fecha === sel).map(o => `<div><span>${esc(o.sub.nombre)}</span><span>${plataHtml(o.sub.importe)} · to pay</span></div>`)
+      .concat(pagos.filter(x => x.vencimiento === sel).map(x => `<div><span>${esc(x.nombre)}</span><span>${plataHtml(x.importe)} · paid</span></div>`));
     $('calDia').innerHTML = sel ? (items.join('') || '<div><span class="suave">No charges that day.</span></div>') : '';
   }
 
@@ -1073,20 +1095,17 @@ document.addEventListener('click', e => {
       return `<div class="mov sus">
         <div class="ico">${esc(icono(s.categoria))}</div>
         <div class="info"><div><b>${esc(s.nombre)}</b></div><div class="cuando ${c.vencida ? 'vencida' : ''}">${c.txt}${det ? ' · ' + det : ''}</div></div>
-        <div class="der"><div class="monto">Gs. ${fmt(s.importe)}</div><button class="pagar" data-id="${esc(s.id)}">Mark as paid</button></div>
+        <div class="der"><div class="monto">${plataHtml(s.importe)}</div><button class="pagar" data-id="${esc(s.id)}">Mark as paid</button></div>
       </div>`;
     }).join('') + resto.map(s => `<div class="mov sus inactiva">
         <div class="ico">${esc(icono(s.categoria))}</div>
         <div class="info"><div><b>${esc(s.nombre)}</b></div><div>${esc(s.estado === 'Activa' ? 'No next charge date' : s.estado)}</div></div>
-        <div class="monto">Gs. ${fmt(s.importe)}</div></div>`).join('');
+        <div class="monto">${plataHtml(s.importe)}</div></div>`).join('');
     $('proximos').querySelectorAll('.pagar').forEach(b => b.onclick = () => abrirPago(b.dataset.id));
   }
 
   // Panel de pago
-  $('pagoImporte').addEventListener('input', e => {
-    const n = e.target.value.replace(/\D/g, '').slice(0, 12);
-    e.target.value = n ? fmt(Number(n)) : '';
-  });
+  $('pagoImporte').addEventListener('input', alEscribirImporte);
   const cerrarPago = () => { document.body.classList.remove('abierto'); estado.pagando = null; };
   $('velo').onclick = cerrarPago; $('pagoCancelar').onclick = cerrarPago;
 
@@ -1103,7 +1122,7 @@ document.addEventListener('click', e => {
 
   $('pagoOk').onclick = () => {
     const s = estado.pagando; if (!s || $('pagoOk').disabled) return;
-    const importe = Number($('pagoImporte').value.replace(/\D/g, '')) || 0;
+    const importe = leerImporte($('pagoImporte'));
     if (!importe) { $('pagoAviso').textContent = 'Enter the amount.'; return; }
     $('pagoOk').disabled = true; $('pagoOk').textContent = 'Saving…';
     google.script.run.withSuccessHandler(r => {
@@ -1134,6 +1153,7 @@ document.addEventListener('click', e => {
     cargando = true; document.body.classList.add('cargando');
     google.script.run.withSuccessHandler(d => {
       cargando = false; cargadoEn = Date.now();
+      moneda = d.moneda; document.querySelectorAll('.moneda').forEach(x => x.textContent = moneda.simbolo);
       estado.hoy = d.hoy; estado.categorias = d.categorias; estado.ultimos = d.ultimos;
       estado.meses = {}; estado.meses[mesDe(d.hoy)] = d.mes;
       if (!estado.mesVista || estado.mesVista > mesDe(d.hoy)) estado.mesVista = mesDe(d.hoy);

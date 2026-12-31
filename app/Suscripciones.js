@@ -4,7 +4,7 @@
 // "vencimiento" tiene que coincidir con el Próximo cobro actual: así un doble toque no paga dos veces.
 function marcarPagado(datos) {
   exigirDueno_();
-  const importe = Math.round(Number(datos && datos.importe));
+  const importe = redondear_(datos && datos.importe);
   if (!(importe > 0)) throw new Error('El importe tiene que ser mayor a 0.');
   const fechaPago = fechaDesdeTexto_(datos.fechaPago);
 

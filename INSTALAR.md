@@ -36,6 +36,25 @@ Guardá con **Ctrl + S** (en Mac, **Cmd + S**).
 
 ![Los dos datos que hay que cambiar](assets/install/es-3.png)
 
+### Opcional: cambiá la moneda
+
+La app viene en guaraníes (Gs.), sin decimales. Si usás otra moneda, cambiá también estas dos líneas, que están justo abajo:
+
+```js
+const MONEDA = 'Gs.';
+const DECIMALES = 0;
+```
+
+| Moneda | `MONEDA` | `DECIMALES` |
+|---|---|---|
+| Guaraníes | `'Gs.'` | `0` |
+| Pesos chilenos | `'$'` | `0` |
+| Pesos argentinos, mexicanos o uruguayos | `'$'` | `2` |
+| Euros | `'€'` | `2` |
+| Dólares | `'US$'` | `2` |
+
+Con 2 decimales, los importes se escriben sin coma ni punto: para cargar 12,50 escribís `1250`.
+
 ## 4. Prepará la planilla
 
 En la barra de arriba, elegí la función `crearEstructura` y tocá **Ejecutar**. Esto crea las pestañas y las categorías.
@@ -96,4 +115,8 @@ Listo. Cargá un gasto de prueba y fijate que aparezca en la pestaña `Movimient
 | Las fechas u horas están corridas | En Apps Script, entrá a **Configuración del proyecto**, elegí tu zona horaria y ejecutá `crearEstructura` otra vez. |
 | Cambié el código y sigue todo igual | Andá a **Implementar → Gestionar implementaciones**, tocá el lápiz y elegí **Nueva versión**. El link no cambia. |
 
-La app muestra los importes en guaraníes (Gs.) y sin decimales.
+## Cambiar la moneda más adelante
+
+Cambiá `MONEDA` y `DECIMALES` en `Código.gs`, guardá, ejecutá `crearEstructura` otra vez y publicá una **Nueva versión** (**Implementar → Gestionar implementaciones → lápiz**). Los importes que ya cargaste no se convierten: solo cambia cómo se ven.
+
+El punto o la coma de los números depende del país de tu planilla. Se cambia en la planilla, en **Archivo → Configuración**.

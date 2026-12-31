@@ -108,8 +108,8 @@
     <div class="card oscura">
       <span class="punto"></span>
       <div class="etq">Gastado hoy</div>
-      <div class="total"><small>Gs.</small><span id="totHoy">0</span></div>
-      <div class="sub">Este mes: <b id="totMes">Gs. 0</b></div>
+      <div class="total"><small class="moneda"></small><span id="totHoy">0</span></div>
+      <div class="sub">Este mes: <b id="totMes">0</b></div>
     </div>
     <div class="card" id="formGasto"></div>
     <h3>Últimos movimientos</h3>
@@ -126,7 +126,7 @@
 
     <div class="card oscura">
       <div class="etq">Balance del mes</div>
-      <div class="total"><small>Gs.</small><span id="balance">0</span></div>
+      <div class="total"><small class="moneda"></small><span id="balance">0</span></div>
       <div class="dos">
         <div><div class="etq">Ingresos</div><b class="lima" id="resIng">0</b></div>
         <div><div class="etq">Gastos</div><b id="resGas">0</b></div>
@@ -157,7 +157,7 @@
   <section id="suscripciones" class="vista">
     <div class="card oscura">
       <div class="etq">Pendiente este mes</div>
-      <div class="total"><small>Gs.</small><span id="susPend">0</span></div>
+      <div class="total"><small class="moneda"></small><span id="susPend">0</span></div>
       <div class="sub" id="susSub"></div>
     </div>
 
@@ -182,7 +182,7 @@
   <div class="panel" id="panelPago">
     <b id="pagoTitulo"></b>
     <div class="suave" id="pagoVence"></div>
-    <div class="importe"><span>Gs.</span><input id="pagoImporte" inputmode="numeric" autocomplete="off"></div>
+    <div class="importe"><span class="moneda"></span><input id="pagoImporte" inputmode="numeric" autocomplete="off"></div>
     <div class="campos"><input id="pagoFecha" type="date"></div>
     <button class="guardar" id="pagoOk">Confirmar pago</button>
     <button class="cancelar" id="pagoCancelar">Cancelar</button>
@@ -193,8 +193,18 @@
 
 <script>
   const $ = id => document.getElementById(id);
-  const fmt = n => Number(n).toLocaleString('es-PY');
+  // Símbolo, decimales y punto o coma: llegan del servidor (ver MONEDA y DECIMALES en Config)
+  let moneda = { simbolo:'', decimales:0, region:'es' };
+  const fmt = n => Number(n).toLocaleString(moneda.region, { minimumFractionDigits:moneda.decimales, maximumFractionDigits:moneda.decimales, useGrouping:'always' });
+  const plata = n => moneda.simbolo + ' ' + fmt(n);
+  // Los importes se escriben solo con números: con 2 decimales, 1250 es 12,50
+  const leerImporte = campo => Number(campo.value.replace(/\D/g, '')) / 10 ** moneda.decimales || 0;
+  const alEscribirImporte = e => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12);
+    const n = leerImporte(e.target); e.target.value = n ? fmt(n) : '';
+  };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const plataHtml = n => esc(plata(n));
   const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
   // Ícono y color por categoría (el ícono se puede cambiar en la columna D de Categorías)
@@ -228,7 +238,7 @@
   // ===== Formulario reutilizable (gasto e ingreso) =====
   function crearFormulario(caja, tipo) {
     caja.innerHTML = `
-      <div class="importe"><span>Gs.</span><input class="f-imp" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+      <div class="importe"><span class="moneda"></span><input class="f-imp" inputmode="numeric" placeholder="0" autocomplete="off"></div>
       <div class="chips f-chips"></div>
       <div class="campos">
         <input class="f-fecha" type="date">
@@ -238,14 +248,10 @@
       <div class="aviso f-aviso"></div>`;
     const q = s => caja.querySelector(s);
     const f = { categoria:'', guardando:false };
-    const importe = () => Number(q('.f-imp').value.replace(/\D/g, '')) || 0;
+    const importe = () => leerImporte(q('.f-imp'));
     const validar = () => { q('.f-btn').disabled = f.guardando || !importe() || !f.categoria; };
 
-    q('.f-imp').addEventListener('input', e => {
-      const n = e.target.value.replace(/\D/g, '').slice(0, 12);
-      e.target.value = n ? fmt(Number(n)) : '';
-      validar();
-    });
+    q('.f-imp').addEventListener('input', e => { alEscribirImporte(e); validar(); });
 
     function pintarChips() {
       q('.f-chips').innerHTML = estado.categorias.filter(c => c.tipo === tipo)
@@ -263,7 +269,7 @@
       const fin = () => { f.guardando = false; q('.f-btn').textContent = 'Guardar ' + tipo.toLowerCase(); validar(); };
       google.script.run.withSuccessHandler(m => {
         agregarMovimiento(m);
-        toast('✓ Guardado: Gs. ' + fmt(m.importe) + ' en ' + m.categoria);
+        toast('✓ Guardado: ' + plata(m.importe) + ' en ' + m.categoria);
         q('.f-imp').value = ''; q('.f-desc').value = ''; q('.f-fecha').value = estado.hoy;
         f.categoria = ''; q('.f-chips').querySelectorAll('.chip').forEach(x => x.classList.remove('sel'));
         fin();
@@ -293,14 +299,14 @@
     return `<div class="mov">
       <div class="ico ${ing ? 'ing' : ''}">${esc(icono(m.categoria))}</div>
       <div class="info"><div><b>${esc(m.categoria)}</b></div><div>${detalle || '&nbsp;'}</div></div>
-      <div class="monto ${ing ? 'ing' : ''}">${ing ? '+' : ''}Gs. ${fmt(m.importe)}</div>
+      <div class="monto ${ing ? 'ing' : ''}">${ing ? '+' : ''}${plataHtml(m.importe)}</div>
     </div>`;
   }
 
   function pintarInicio() {
     const gastos = (estado.meses[mesDe(estado.hoy)] || []).filter(m => m.tipo === 'Gasto');
     $('totHoy').textContent = fmt(gastos.filter(m => m.fecha === estado.hoy).reduce((s, m) => s + m.importe, 0));
-    $('totMes').textContent = 'Gs. ' + fmt(gastos.reduce((s, m) => s + m.importe, 0));
+    $('totMes').textContent = plata(gastos.reduce((s, m) => s + m.importe, 0));
     $('lista').innerHTML = estado.ultimos.length ? estado.ultimos.map(m => filaMov(m, true)).join('')
       : '<div class="vacio">Todavía no hay movimientos.</div>';
   }
@@ -338,8 +344,8 @@
     const suma = t => movs.filter(x => x.tipo === t).reduce((s, x) => s + x.importe, 0);
     const ing = suma('Ingreso'), gas = suma('Gasto');
     $('balance').textContent = (ing - gas < 0 ? '−' : '') + fmt(Math.abs(ing - gas));
-    $('resIng').textContent = 'Gs. ' + fmt(ing);
-    $('resGas').textContent = 'Gs. ' + fmt(gas);
+    $('resIng').textContent = plata(ing);
+    $('resGas').textContent = plata(gas);
     pintarGrafico(movs);
     pintarHistorial();
   }
@@ -355,7 +361,7 @@
         const d = new Date(dia + 'T12:00:00');
         const delDia = movs.filter(x => x.fecha === dia && x.tipo === 'Gasto').reduce((s, x) => s + x.importe, 0);
         html += `<div class="dia"><span>${dia === estado.hoy ? 'Hoy' : DIAS[d.getDay()] + ' ' + dia.slice(8, 10) + '/' + dia.slice(5, 7)}</span>
-                 <span>${delDia ? 'Gastos: Gs. ' + fmt(delDia) : ''}</span></div>`;
+                 <span>${delDia ? 'Gastos: ' + plataHtml(delDia) : ''}</span></div>`;
       }
       html += filaMov(m, false);
     });
@@ -414,7 +420,7 @@
             legend: { display: false },
             tooltip: { callbacks: { label: c => {
               const t = c.chart.data.datasets[0].data.reduce((s, v) => s + v, 0);
-              return 'Gs. ' + fmt(c.raw) + ' (' + Math.round(c.raw / t * 100) + '%)';
+              return plata(c.raw) + ' (' + Math.round(c.raw / t * 100) + '%)';
             } } }
           }
         }
@@ -470,7 +476,7 @@
     const partes = [];
     if (vencidas) partes.push('<b>' + vencidas + '</b> ' + (vencidas === 1 ? 'vencida' : 'vencidas'));
     if (semana) partes.push('<b>' + semana + '</b> en 7 días');
-    partes.push('Pagado este mes: <b>Gs. ' + fmt(pagadoMes) + '</b>');
+    partes.push('Pagado este mes: <b>' + plataHtml(pagadoMes) + '</b>');
     $('susSub').innerHTML = partes.join(' · ');
     pintarCalendario();
     pintarProximos();
@@ -497,8 +503,8 @@
       estado.calSel = estado.calSel === b.dataset.f ? '' : b.dataset.f; pintarCalendario();
     });
     const sel = estado.calSel;
-    const items = pend.filter(o => o.fecha === sel).map(o => `<div><span>${esc(o.sub.nombre)}</span><span>Gs. ${fmt(o.sub.importe)} · por pagar</span></div>`)
-      .concat(pagos.filter(x => x.vencimiento === sel).map(x => `<div><span>${esc(x.nombre)}</span><span>Gs. ${fmt(x.importe)} · pagado</span></div>`));
+    const items = pend.filter(o => o.fecha === sel).map(o => `<div><span>${esc(o.sub.nombre)}</span><span>${plataHtml(o.sub.importe)} · por pagar</span></div>`)
+      .concat(pagos.filter(x => x.vencimiento === sel).map(x => `<div><span>${esc(x.nombre)}</span><span>${plataHtml(x.importe)} · pagado</span></div>`));
     $('calDia').innerHTML = sel ? (items.join('') || '<div><span class="suave">Sin cobros ese día.</span></div>') : '';
   }
 
@@ -523,20 +529,17 @@
       return `<div class="mov sus">
         <div class="ico">${esc(icono(s.categoria))}</div>
         <div class="info"><div><b>${esc(s.nombre)}</b></div><div class="cuando ${c.vencida ? 'vencida' : ''}">${c.txt}${det ? ' · ' + det : ''}</div></div>
-        <div class="der"><div class="monto">Gs. ${fmt(s.importe)}</div><button class="pagar" data-id="${esc(s.id)}">Marcar pago</button></div>
+        <div class="der"><div class="monto">${plataHtml(s.importe)}</div><button class="pagar" data-id="${esc(s.id)}">Marcar pago</button></div>
       </div>`;
     }).join('') + resto.map(s => `<div class="mov sus inactiva">
         <div class="ico">${esc(icono(s.categoria))}</div>
         <div class="info"><div><b>${esc(s.nombre)}</b></div><div>${esc(s.estado === 'Activa' ? 'Sin fecha de próximo cobro' : s.estado)}</div></div>
-        <div class="monto">Gs. ${fmt(s.importe)}</div></div>`).join('');
+        <div class="monto">${plataHtml(s.importe)}</div></div>`).join('');
     $('proximos').querySelectorAll('.pagar').forEach(b => b.onclick = () => abrirPago(b.dataset.id));
   }
 
   // Panel de pago
-  $('pagoImporte').addEventListener('input', e => {
-    const n = e.target.value.replace(/\D/g, '').slice(0, 12);
-    e.target.value = n ? fmt(Number(n)) : '';
-  });
+  $('pagoImporte').addEventListener('input', alEscribirImporte);
   const cerrarPago = () => { document.body.classList.remove('abierto'); estado.pagando = null; };
   $('velo').onclick = cerrarPago; $('pagoCancelar').onclick = cerrarPago;
 
@@ -553,7 +556,7 @@
 
   $('pagoOk').onclick = () => {
     const s = estado.pagando; if (!s || $('pagoOk').disabled) return;
-    const importe = Number($('pagoImporte').value.replace(/\D/g, '')) || 0;
+    const importe = leerImporte($('pagoImporte'));
     if (!importe) { $('pagoAviso').textContent = 'Poné el importe.'; return; }
     $('pagoOk').disabled = true; $('pagoOk').textContent = 'Guardando…';
     google.script.run.withSuccessHandler(r => {
@@ -584,6 +587,7 @@
     cargando = true; document.body.classList.add('cargando');
     google.script.run.withSuccessHandler(d => {
       cargando = false; cargadoEn = Date.now();
+      moneda = d.moneda; document.querySelectorAll('.moneda').forEach(x => x.textContent = moneda.simbolo);
       estado.hoy = d.hoy; estado.categorias = d.categorias; estado.ultimos = d.ultimos;
       estado.meses = {}; estado.meses[mesDe(d.hoy)] = d.mes;
       if (!estado.mesVista || estado.mesVista > mesDe(d.hoy)) estado.mesVista = mesDe(d.hoy);

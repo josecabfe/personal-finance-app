@@ -21,14 +21,14 @@ module.exports = {
   'Para agregar o editar suscripciones, abrí la planilla': 'To add or edit subscriptions, open the spreadsheet',
   '>Cancelar<': '>Cancel<', 'Confirmar pago': 'Confirm payment', 'Mes anterior': 'Previous month', 'Mes siguiente': 'Next month',
   // App texts
-  "'es-PY'": "'en-US'",
+  "'es_PY'": "'en_US'",
   "'Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'":
     "'January','February','March','April','May','June','July','August','September','October','November','December'",
   "'Dom','Lun','Mar','Mié','Jue','Vie','Sáb'": "'Sun','Mon','Tue','Wed','Thu','Fri','Sat'",
   "['L','M','M','J','V','S','D']": "['M','T','W','T','F','S','S']",
   'Descripción (opcional)': 'Description (optional)', 'Guardar ${tipo.toLowerCase()}': 'Save', "'Guardar ' + tipo.toLowerCase()": "'Save'",
-  'Guardando…': 'Saving…', '✓ Guardado: Gs. ': '✓ Saved: Gs. ', "' en ' + m.categoria": "' in ' + m.categoria", 'No se guardó: ': 'Not saved: ',
-  "'Hoy'": "'Today'", "'Gastos: Gs. '": "'Spent: Gs. '", 'Todavía no hay movimientos.': 'No entries yet.', 'Sin movimientos.': 'No entries.',
+  'Guardando…': 'Saving…', '✓ Guardado: ': '✓ Saved: ', "' en ' + m.categoria": "' in ' + m.categoria", 'No se guardó: ': 'Not saved: ',
+  "'Hoy'": "'Today'", "'Gastos: '": "'Spent: '", 'Todavía no hay movimientos.': 'No entries yet.', 'Sin movimientos.': 'No entries.',
   'No se pudo cargar el gráfico.': 'The chart could not be loaded.',
   "'vencida' : 'vencidas'": "'overdue' : 'overdue'", '</b> en 7 días': '</b> due in 7 days', 'Pagado este mes:': 'Paid this month:',
   '· por pagar': '· to pay', '· pagado<': '· paid<', 'Sin cobros ese día.': 'No charges that day.',

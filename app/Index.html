@@ -17,8 +17,8 @@
     <div class="card oscura">
       <span class="punto"></span>
       <div class="etq">Gastado hoy</div>
-      <div class="total"><small>Gs.</small><span id="totHoy">0</span></div>
-      <div class="sub">Este mes: <b id="totMes">Gs. 0</b></div>
+      <div class="total"><small class="moneda"></small><span id="totHoy">0</span></div>
+      <div class="sub">Este mes: <b id="totMes">0</b></div>
     </div>
     <div class="card" id="formGasto"></div>
     <h3>Últimos movimientos</h3>
@@ -35,7 +35,7 @@
 
     <div class="card oscura">
       <div class="etq">Balance del mes</div>
-      <div class="total"><small>Gs.</small><span id="balance">0</span></div>
+      <div class="total"><small class="moneda"></small><span id="balance">0</span></div>
       <div class="dos">
         <div><div class="etq">Ingresos</div><b class="lima" id="resIng">0</b></div>
         <div><div class="etq">Gastos</div><b id="resGas">0</b></div>
@@ -66,7 +66,7 @@
   <section id="suscripciones" class="vista">
     <div class="card oscura">
       <div class="etq">Pendiente este mes</div>
-      <div class="total"><small>Gs.</small><span id="susPend">0</span></div>
+      <div class="total"><small class="moneda"></small><span id="susPend">0</span></div>
       <div class="sub" id="susSub"></div>
     </div>
 
@@ -91,7 +91,7 @@
   <div class="panel" id="panelPago">
     <b id="pagoTitulo"></b>
     <div class="suave" id="pagoVence"></div>
-    <div class="importe"><span>Gs.</span><input id="pagoImporte" inputmode="numeric" autocomplete="off"></div>
+    <div class="importe"><span class="moneda"></span><input id="pagoImporte" inputmode="numeric" autocomplete="off"></div>
     <div class="campos"><input id="pagoFecha" type="date"></div>
     <button class="guardar" id="pagoOk">Confirmar pago</button>
     <button class="cancelar" id="pagoCancelar">Cancelar</button>

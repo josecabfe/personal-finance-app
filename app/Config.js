@@ -3,6 +3,9 @@
 const PLANILLA_ID = 'ID_DE_TU_PLANILLA';
 // El único mail que puede usar la app (en minúsculas). También recibe los recordatorios.
 const MI_MAIL = 'tu-mail@example.com';
+// Moneda: el símbolo que se muestra ('$', '€', 'US$'...) y cuántos decimales usa (0 o 2)
+const MONEDA = 'Gs.';
+const DECIMALES = 0;
 const TZ = 'America/Asuncion';
 
 const HOJAS = {
@@ -22,6 +25,16 @@ function exigirDueno_() {
 
 function libro_() {
   return SpreadsheetApp.openById(PLANILLA_ID);
+}
+
+// Punto o coma en los números: según el país de la planilla (Archivo > Configuración)
+function region_() {
+  return String(libro_().getSpreadsheetLocale() || 'es').replace('_', '-');
+}
+
+function redondear_(n) {
+  const f = Math.pow(10, DECIMALES);
+  return Math.round(Number(n) * f) / f;
 }
 
 function hoja_(nombre) {

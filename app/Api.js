@@ -21,6 +21,7 @@ function obtenerDatosIniciales() {
   return {
     usuario: email,
     hoy: hoy,
+    moneda: { simbolo: MONEDA, decimales: DECIMALES, region: region_() },
     categorias: leerCategorias_(movs),
     mes: movs.filter(function (m) { return m.fecha.slice(0, 7) === hoy.slice(0, 7); }),
     ultimos: movs.slice(-10).reverse(),
@@ -41,7 +42,7 @@ function guardarMovimiento(datos) {
   exigirDueno_();
   const tipo = datos && datos.tipo;
   if (tipo !== 'Gasto' && tipo !== 'Ingreso') throw new Error('Tipo inválido.');
-  const importe = Math.round(Number(datos.importe));
+  const importe = redondear_(datos.importe);
   if (!(importe > 0)) throw new Error('El importe tiene que ser mayor a 0.');
   const categoria = String(datos.categoria || '').trim();
   const validas = leerCategorias_([]).filter(function (c) { return c.tipo === tipo; })

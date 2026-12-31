@@ -1,9 +1,9 @@
 // ===== Instalación: ejecutar crearEstructura() una vez desde el editor =====
 const COLUMNAS = {
-  'Movimientos': ['ID', 'Fecha', 'Tipo', 'Categoría', 'Descripción', 'Importe (PYG)', 'Creado'],
+  'Movimientos': ['ID', 'Fecha', 'Tipo', 'Categoría', 'Descripción', 'Importe', 'Creado'],
   'Categorías': ['Categoría', 'Tipo', 'Activa', 'Ícono'],
-  'Suscripciones': ['ID', 'Nombre', 'Importe (PYG)', 'Frecuencia', 'Próximo cobro', 'Estado', 'Medio de pago', 'Categoría', 'Notas'],
-  'Pagos de suscripciones': ['ID', 'Fecha de pago', 'ID suscripción', 'Suscripción', 'Importe (PYG)', 'Vencimiento cubierto', 'ID movimiento', 'Creado']
+  'Suscripciones': ['ID', 'Nombre', 'Importe', 'Frecuencia', 'Próximo cobro', 'Estado', 'Medio de pago', 'Categoría', 'Notas'],
+  'Pagos de suscripciones': ['ID', 'Fecha de pago', 'ID suscripción', 'Suscripción', 'Importe', 'Vencimiento cubierto', 'ID movimiento', 'Creado']
 };
 
 const CATEGORIAS_INICIALES = {
@@ -18,7 +18,6 @@ function crearEstructura() {
   exigirDueno_();
   const ss = libro_();
   ss.setSpreadsheetTimeZone(TZ);
-  ss.setSpreadsheetLocale('es_PY');
 
   Object.keys(COLUMNAS).forEach(function (nombre) {
     let h = ss.getSheetByName(nombre) || ss.insertSheet(nombre);
@@ -55,7 +54,7 @@ function crearEstructura() {
 function aplicarFormatos_(ss) {
   const filas = 2000;
   const fecha = 'dd/mm/yyyy';
-  const monto = '#,##0';
+  const monto = '#,##0' + (DECIMALES ? '.' + '0'.repeat(DECIMALES) : '');
   const lista = function (valores) {
     return SpreadsheetApp.newDataValidation().requireValueInList(valores, true).setAllowInvalid(false).build();
   };

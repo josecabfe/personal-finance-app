@@ -55,6 +55,16 @@ const pruebas = {
     assert.strictEqual(g.correos.length, 1);
     assert.match(g.correos[0].subject, /Series y películas se cobra/);
   },
+  'another currency: symbol, cents and rounding'() {
+    const { g, srv } = preparar('tu-mail@example.com', codigo.replace("MONEDA = 'Gs.'", "MONEDA = '€'").replace('DECIMALES = 0', 'DECIMALES = 2'));
+    cargarDatosFicticios(srv, g.hojas);
+    assert.deepStrictEqual(srv.obtenerDatosIniciales().moneda, { simbolo: '€', decimales: 2, region: 'es-PY' });
+    const base = { tipo: 'Gasto', categoria: 'Mascota', fecha: '2020-05-10', descripcion: '' };
+    assert.strictEqual(srv.guardarMovimiento({ ...base, importe: 12.345 }).importe, 12.35);
+    assert.throws(() => srv.guardarMovimiento({ ...base, importe: 0.001 }));
+    srv.enviarRecordatorios();
+    assert.match(g.correos[0].htmlBody, /€ 55\.000,00/);
+  },
   'the two install files are up to date and work'() {
     const armado = require('./build-install.js')();
     Object.keys(armado).forEach(f => assert.strictEqual(

@@ -36,7 +36,7 @@ function crearGoogleFalso(email) {
     insertSheet: n => (hojas[n] = crearHoja(n)),
     getSheets: () => Object.values(hojas),
     deleteSheet: h => { delete hojas[h.getName()]; },
-    setSpreadsheetTimeZone() {}, setSpreadsheetLocale() {}
+    setSpreadsheetTimeZone() {}, getSpreadsheetLocale: () => 'es_PY'
   };
   const validacion = { requireValueInList: () => validacion, requireValueInRange: () => validacion, setAllowInvalid: () => validacion, build: () => ({}) };
   const dos = n => String(n).padStart(2, '0');

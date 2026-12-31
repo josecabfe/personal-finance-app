@@ -5,6 +5,9 @@
 const PLANILLA_ID = 'ID_DE_TU_PLANILLA';
 // El único mail que puede usar la app (en minúsculas). También recibe los recordatorios.
 const MI_MAIL = 'tu-mail@example.com';
+// Moneda: el símbolo que se muestra ('$', '€', 'US$'...) y cuántos decimales usa (0 o 2)
+const MONEDA = 'Gs.';
+const DECIMALES = 0;
 // Zona horaria: la del proyecto (se cambia en Configuración del proyecto)
 const TZ = Session.getScriptTimeZone();
 
@@ -25,6 +28,16 @@ function exigirDueno_() {
 
 function libro_() {
   return SpreadsheetApp.openById(PLANILLA_ID);
+}
+
+// Punto o coma en los números: según el país de la planilla (Archivo > Configuración)
+function region_() {
+  return String(libro_().getSpreadsheetLocale() || 'es').replace('_', '-');
+}
+
+function redondear_(n) {
+  const f = Math.pow(10, DECIMALES);
+  return Math.round(Number(n) * f) / f;
 }
 
 function hoja_(nombre) {
@@ -71,6 +84,7 @@ function obtenerDatosIniciales() {
   return {
     usuario: email,
     hoy: hoy,
+    moneda: { simbolo: MONEDA, decimales: DECIMALES, region: region_() },
     categorias: leerCategorias_(movs),
     mes: movs.filter(function (m) { return m.fecha.slice(0, 7) === hoy.slice(0, 7); }),
     ultimos: movs.slice(-10).reverse(),
@@ -91,7 +105,7 @@ function guardarMovimiento(datos) {
   exigirDueno_();
   const tipo = datos && datos.tipo;
   if (tipo !== 'Gasto' && tipo !== 'Ingreso') throw new Error('Tipo inválido.');
-  const importe = Math.round(Number(datos.importe));
+  const importe = redondear_(datos.importe);
   if (!(importe > 0)) throw new Error('El importe tiene que ser mayor a 0.');
   const categoria = String(datos.categoria || '').trim();
   const validas = leerCategorias_([]).filter(function (c) { return c.tipo === tipo; })
@@ -159,7 +173,7 @@ function leerCategorias_(movs) {
 // "vencimiento" tiene que coincidir con el Próximo cobro actual: así un doble toque no paga dos veces.
 function marcarPagado(datos) {
   exigirDueno_();
-  const importe = Math.round(Number(datos && datos.importe));
+  const importe = redondear_(datos && datos.importe);
   if (!(importe > 0)) throw new Error('El importe tiene que ser mayor a 0.');
   const fechaPago = fechaDesdeTexto_(datos.fechaPago);
 
@@ -253,12 +267,15 @@ function enviarRecordatorios() {
   const vencen = leerSuscripciones_().filter(function (s) { return s.estado === 'Activa' && s.proximo === fecha; });
   if (!vencen.length) return;
 
-  const gs = function (n) { return 'Gs. ' + Number(n).toLocaleString('es-PY'); };
+  const region = region_();
+  const plata = function (n) {
+    return MONEDA + ' ' + Number(n).toLocaleString(region, { minimumFractionDigits: DECIMALES, maximumFractionDigits: DECIMALES });
+  };
   const total = vencen.reduce(function (t, s) { return t + s.importe; }, 0);
   const dia = Utilities.formatDate(objetivo, TZ, 'dd/MM');
   const filas = vencen.map(function (s) {
     return '<tr><td style="padding:6px 12px 6px 0"><b>' + s.nombre + '</b>' + (s.medio ? ' · ' + s.medio : '') +
-      '</td><td style="padding:6px 0;text-align:right">' + gs(s.importe) + '</td></tr>';
+      '</td><td style="padding:6px 0;text-align:right">' + plata(s.importe) + '</td></tr>';
   }).join('');
 
   MailApp.sendEmail({
@@ -267,7 +284,7 @@ function enviarRecordatorios() {
     htmlBody: '<div style="font-family:sans-serif;color:#16231b">' +
       '<p>En ' + DIAS_AVISO + ' días (' + dia + ') se cobra:</p>' +
       '<table style="border-collapse:collapse">' + filas + '</table>' +
-      (vencen.length > 1 ? '<p><b>Total: ' + gs(total) + '</b></p>' : '') +
+      (vencen.length > 1 ? '<p><b>Total: ' + plata(total) + '</b></p>' : '') +
       '<p style="color:#6f7a72">Cuando se cobre, marcalo como pagado en la app.</p></div>'
   });
 }
@@ -284,10 +301,10 @@ function activarRecordatorio() {
 
 // ===== Instalación: ejecutar crearEstructura() una vez desde el editor =====
 const COLUMNAS = {
-  'Movimientos': ['ID', 'Fecha', 'Tipo', 'Categoría', 'Descripción', 'Importe (PYG)', 'Creado'],
+  'Movimientos': ['ID', 'Fecha', 'Tipo', 'Categoría', 'Descripción', 'Importe', 'Creado'],
   'Categorías': ['Categoría', 'Tipo', 'Activa', 'Ícono'],
-  'Suscripciones': ['ID', 'Nombre', 'Importe (PYG)', 'Frecuencia', 'Próximo cobro', 'Estado', 'Medio de pago', 'Categoría', 'Notas'],
-  'Pagos de suscripciones': ['ID', 'Fecha de pago', 'ID suscripción', 'Suscripción', 'Importe (PYG)', 'Vencimiento cubierto', 'ID movimiento', 'Creado']
+  'Suscripciones': ['ID', 'Nombre', 'Importe', 'Frecuencia', 'Próximo cobro', 'Estado', 'Medio de pago', 'Categoría', 'Notas'],
+  'Pagos de suscripciones': ['ID', 'Fecha de pago', 'ID suscripción', 'Suscripción', 'Importe', 'Vencimiento cubierto', 'ID movimiento', 'Creado']
 };
 
 const CATEGORIAS_INICIALES = {
@@ -302,7 +319,6 @@ function crearEstructura() {
   exigirDueno_();
   const ss = libro_();
   ss.setSpreadsheetTimeZone(TZ);
-  ss.setSpreadsheetLocale('es_PY');
 
   Object.keys(COLUMNAS).forEach(function (nombre) {
     let h = ss.getSheetByName(nombre) || ss.insertSheet(nombre);
@@ -339,7 +355,7 @@ function crearEstructura() {
 function aplicarFormatos_(ss) {
   const filas = 2000;
   const fecha = 'dd/mm/yyyy';
-  const monto = '#,##0';
+  const monto = '#,##0' + (DECIMALES ? '.' + '0'.repeat(DECIMALES) : '');
   const lista = function (valores) {
     return SpreadsheetApp.newDataValidation().requireValueInList(valores, true).setAllowInvalid(false).build();
   };

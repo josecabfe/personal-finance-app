@@ -78,10 +78,10 @@ The app reads columns by position, so keep this order.
 
 | Tab | Columns |
 |---|---|
-| `Movimientos` | ID · Fecha · Tipo · Categoría · Descripción · Importe (PYG) · Creado |
+| `Movimientos` | ID · Fecha · Tipo · Categoría · Descripción · Importe · Creado |
 | `Categorías` | Categoría · Tipo · Activa (checkbox) · Ícono (optional emoji) |
-| `Suscripciones` | ID · Nombre · Importe (PYG) · Frecuencia · Próximo cobro · Estado · Medio de pago · Categoría · Notas |
-| `Pagos de suscripciones` | ID · Fecha de pago · ID suscripción · Suscripción · Importe (PYG) · Vencimiento cubierto · ID movimiento · Creado |
+| `Suscripciones` | ID · Nombre · Importe · Frecuencia · Próximo cobro · Estado · Medio de pago · Categoría · Notas |
+| `Pagos de suscripciones` | ID · Fecha de pago · ID suscripción · Suscripción · Importe · Vencimiento cubierto · ID movimiento · Creado |
 
 `Tipo` is `Gasto` or `Ingreso`. `Frecuencia` is `Mensual` or `Anual`. `Estado` is `Activa`, `Pausada` or `Cancelada`.
 

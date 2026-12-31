@@ -36,6 +36,25 @@ Save with **Ctrl + S** (**Cmd + S** on a Mac).
 
 ![The two values to change](assets/install/en-3.png)
 
+### Optional: change the currency
+
+The app comes set to Paraguayan guaraníes (Gs.), with no decimals. If you use another currency, also change these two lines, right below:
+
+```js
+const MONEDA = 'Gs.';
+const DECIMALES = 0;
+```
+
+| Currency | `MONEDA` | `DECIMALES` |
+|---|---|---|
+| Paraguayan guaraníes | `'Gs.'` | `0` |
+| US dollars | `'$'` | `2` |
+| Euros | `'€'` | `2` |
+| Pounds | `'£'` | `2` |
+| Japanese yen | `'¥'` | `0` |
+
+With 2 decimals, you type amounts without a point: to enter 12.50, type `1250`.
+
 ## 4. Prepare the spreadsheet
 
 In the top bar, choose the function `crearEstructura` and click **Run**. This creates the tabs and the categories.
@@ -96,4 +115,8 @@ Done. Save a test expense and check that it shows up in the `Movimientos` tab. Y
 | Dates or times are off | In Apps Script, open **Project Settings**, choose your time zone and run `crearEstructura` again. |
 | I changed the code and nothing happens | Go to **Deploy → Manage deployments**, click the pencil and choose **New version**. The link stays the same. |
 
-The app shows amounts in Paraguayan guaraníes (Gs.), with no decimals.
+## Changing the currency later
+
+Change `MONEDA` and `DECIMALES` in `Code.gs`, save, run `crearEstructura` again and publish a **New version** (**Deploy → Manage deployments → pencil**). Amounts you have already saved are not converted: only the way they look changes.
+
+Whether numbers use a point or a comma depends on your spreadsheet's country. Change it in the spreadsheet, under **File → Settings**.
