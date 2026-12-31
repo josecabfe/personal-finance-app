@@ -4,21 +4,23 @@
 
 ### [▶ Ver el proyecto y probar el demo](https://josecabfe.github.io/personal-finance-app/?lang=es) · [English version](README.md)
 
-[![El demo: la app a la izquierda y, a la derecha, las filas que escribe en la planilla](assets/dashboard.png)](https://josecabfe.github.io/personal-finance-app/?lang=es)
+[![El demo: la app a la izquierda y, a la derecha, las filas que escribe en la planilla](assets/dashboard-es.png)](https://josecabfe.github.io/personal-finance-app/?lang=es)
 
-*Así se ve el demo (la captura está en inglés, pero también lo podés usar en español). Usa el código real de la app con una planilla simulada y datos inventados, todo dentro de tu navegador.*
+*Así se ve el demo. Usa el código real de la app con una planilla simulada y datos inventados, todo dentro de tu navegador.*
 
 ---
 
 ## El problema
 
-Si anotar un gasto lleva más de unos segundos, uno deja de hacerlo. Además, quería tener los datos en un lugar mío, donde pudiera corregirlos sin vueltas. Para eso una planilla es ideal, pero cargarla desde el celular es incómodo.
+Las apps que encontré tenían publicidad o eran pagas. Y si anotar un gasto lleva más de unos segundos, uno deja de hacerlo.
+
+Además, quería tener los datos en un lugar mío, donde pudiera corregirlos sin vueltas. Para eso una planilla es ideal, pero cargarla desde el celular es incómodo.
 
 ## La solución
 
 Hice una web app chica que lee y escribe en una planilla de Google. En la app hago lo de todos los días. Si tengo que corregir algo, borrarlo o agregar una categoría, voy a la planilla.
 
-![Las tres pantallas: cargar un gasto, resumen del mes y suscripciones](assets/screens.png)
+![Las tres pantallas: cargar un gasto, resumen del mes y suscripciones](assets/screens-es.png)
 
 | Pantalla | Para qué sirve |
 |---|---|
@@ -55,22 +57,20 @@ Planilla de Google (4 pestañas = la base de datos)
 ```
 app/        la app: backend (.js) y pantallas (.html)
 demo/       el demo en español e inglés, generado a partir de app/
+install/    los dos archivos para instalar, generados a partir de app/
 scripts/    generador del demo, datos inventados, reemplazo de los servicios de Google y pruebas
 index.html  página del proyecto
 ```
 
-Las pruebas se corren con `node scripts/test.js` y el demo se vuelve a generar con `node scripts/build-demo.js`. Solo hace falta tener Node.
+Las pruebas se corren con `node scripts/test.js` y el demo se vuelve a generar con `node scripts/build-demo.js`. Los archivos de `install/` se generan con `node scripts/build-install.js`. Solo hace falta tener Node.
 
 ## Cómo instalar la tuya
 
-1. Creá una planilla de Google vacía y copiá su ID (es la parte de la dirección que está entre `/d/` y `/edit`).
-2. Entrá a [script.google.com](https://script.google.com), creá un proyecto y copiá los archivos de `app/`. También podés usar [clasp](https://github.com/google/clasp) desde esa carpeta. Para ver `appsscript.json` en el editor, activalo en *Configuración del proyecto*.
-3. En `Config.js`, completá `PLANILLA_ID`, `DUENO` (tu mail, en minúsculas) y `TZ` (tu zona horaria). Si cambiás `TZ`, cambiá también `timeZone` en `appsscript.json`.
-4. En el editor, ejecutá `crearEstructura` una vez y aceptá los permisos. Eso crea las pestañas de abajo.
-5. *Opcional:* ejecutá `activarRecordatorio` una vez para recibir los avisos por mail.
-6. Andá a **Implementar → Nueva implementación → Aplicación web**. Elegí que se ejecute como *Yo* y que tenga acceso *Solo yo*. Abrí el link en el celular y agregalo a la pantalla de inicio.
+Son dos archivos para pegar y dos datos para completar. No hace falta saber programar.
 
-Si después cambiás algo, editá la implementación que ya tenés y elegí *Nueva versión*. Así el link sigue siendo el mismo.
+### [📖 Guía paso a paso, con imágenes](INSTALAR.md)
+
+*Si ya trabajás con [clasp](https://github.com/google/clasp), también podés subir la carpeta `app/`. En ese caso, completá los datos en `app/Config.js`.*
 
 ### Las 4 pestañas
 

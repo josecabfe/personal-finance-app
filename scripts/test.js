@@ -4,10 +4,10 @@ const crearGoogleFalso = require('./fake-google.js'), cargarDatosFicticios = req
 const codigo = ['Config', 'Api', 'Suscripciones', 'Recordatorio', 'Setup']
   .map(f => fs.readFileSync(path.join(__dirname, '../app', f + '.js'), 'utf8')).join('\n');
 
-function preparar(email) {
+function preparar(email, fuente = codigo) {
   const g = crearGoogleFalso(email);
   const n = Object.keys(g.servicios);
-  const srv = new Function(...n, codigo + '\nreturn { obtenerDatosIniciales, obtenerMes, guardarMovimiento, marcarPagado, crearEstructura, activarRecordatorio, enviarRecordatorios, sumarPeriodo_, doGet };')(...n.map(k => g.servicios[k]));
+  const srv = new Function(...n, fuente + '\nreturn { obtenerDatosIniciales, obtenerMes, guardarMovimiento, marcarPagado, crearEstructura, activarRecordatorio, enviarRecordatorios, sumarPeriodo_, doGet };')(...n.map(k => g.servicios[k]));
   return { g, srv };
 }
 const pruebas = {
@@ -54,6 +54,15 @@ const pruebas = {
     assert.strictEqual(g.activadores.length, 1);
     assert.strictEqual(g.correos.length, 1);
     assert.match(g.correos[0].subject, /Series y películas se cobra/);
+  },
+  'the two install files are up to date and work'() {
+    const armado = require('./build-install.js')();
+    Object.keys(armado).forEach(f => assert.strictEqual(
+      fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n'), armado[f], f + ': run node scripts/build-install.js'));
+    const { g, srv } = preparar('ana@example.com', armado['install/Codigo.gs'].replace('tu-mail@example.com', 'ana@example.com'));
+    srv.crearEstructura(); srv.activarRecordatorio();
+    srv.guardarMovimiento({ tipo: 'Gasto', importe: 5000, categoria: 'Mascota', fecha: '2026-05-10', descripcion: '' });
+    assert.strictEqual(g.hojas['Movimientos'].getLastRow(), 2);
   }
 };
 let fallas = 0;

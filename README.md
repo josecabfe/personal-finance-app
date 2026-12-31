@@ -12,7 +12,7 @@
 
 ## The problem
 
-Logging expenses only works if it takes seconds, and I wanted to keep the data in a place I control and can edit freely. A spreadsheet is great for the second part and awkward on a phone for the first.
+The apps I found had ads or cost money. Logging expenses also only works if it takes seconds, and I wanted to keep the data in a place I control and can edit freely. A spreadsheet is great for the second part and awkward on a phone for the first.
 
 ## The solution
 
@@ -55,22 +55,20 @@ Google Sheet (4 tabs = the database)
 ```
 app/        the app: backend (.js) and screens (.html). Interface in Spanish
 demo/       the demo, generated from app/ in Spanish and English
+install/    the two files to install, generated from app/
 scripts/    demo builder, fictional data, stand-in for Google services, tests
 index.html  project page
 ```
 
-Run the checks with `node scripts/test.js` and rebuild the demo with `node scripts/build-demo.js`. Nothing to install besides Node.
+Run the checks with `node scripts/test.js` and rebuild the demo with `node scripts/build-demo.js`. The files in `install/` are built with `node scripts/build-install.js`. Nothing to install besides Node.
 
 ## Install your own
 
-1. Create a blank Google Sheet and copy its ID (the part of the address between `/d/` and `/edit`).
-2. Go to [script.google.com](https://script.google.com), create a project and copy in the files from `app/` (or use [clasp](https://github.com/google/clasp) from that folder). To see `appsscript.json` in the editor, turn it on in *Project Settings*.
-3. In `Config.js`, set `PLANILLA_ID`, `DUENO` (your email, lowercase) and `TZ` (your time zone). If you change `TZ`, change `timeZone` in `appsscript.json` too.
-4. In the editor, run `crearEstructura` once and approve the permissions. It creates the tabs below.
-5. *Optional:* run `activarRecordatorio` once to turn on the reminder emails.
-6. **Deploy → New deployment → Web app**, execute as *Me*, access *Only myself*. Open the link on your phone and add it to the home screen.
+Two files to paste and two values to fill in. No coding needed.
 
-To publish a change later, edit the existing deployment and choose *New version*, so the link stays the same.
+### [📖 Step-by-step guide, with pictures](INSTALL.md)
+
+*If you already use [clasp](https://github.com/google/clasp), you can push the `app/` folder instead. In that case, fill in the values in `app/Config.js`.*
 
 ### The 4 tabs
 

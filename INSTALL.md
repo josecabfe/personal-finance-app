@@ -1,0 +1,87 @@
+# How to install the app, step by step
+
+No coding needed: you copy, paste and fill in two values. You need a Google account and a computer. The phone comes in at the end.
+
+The app lives in your own account. Your expenses are saved in your own spreadsheet and never pass through me.
+
+*The pictures are drawings to guide you. Buttons may look slightly different on your screen. The app itself is in Spanish.*
+
+[Versión en español](INSTALAR.md) · [Back to the project](README.md)
+
+## 1. Create the spreadsheet
+
+Go to [sheets.new](https://sheets.new). A blank spreadsheet opens, and that is where your expenses will be saved.
+
+Look at the address bar. The part between `/d/` and `/edit` is the **ID** of your spreadsheet: copy it and keep it handy. Then open **Extensions → Apps Script**.
+
+![The ID is in the spreadsheet address, between /d/ and /edit](assets/install/en-1.png)
+
+## 2. Paste the two files
+
+A tab with an editor opens. These two files go there. To copy each one, open the link and click the copy button (two small squares, at the top right of the code).
+
+1. **[Codigo.gs](install/Codigo.gs):** delete what is in `Code.gs` and paste it there.
+2. **[Index.html](install/Index.html):** click the **+** next to *Files*, choose **HTML** and type `Index`, with a capital I and without `.html`. Delete what appears and paste it.
+
+![Where each file goes in the editor](assets/install/en-2.png)
+
+## 3. Fill in your two values
+
+Go back to `Code.gs`. At the top there are two sample texts. Replace them with yours and **keep the quotes**:
+
+- `PLANILLA_ID`: the ID you copied in step 1.
+- `DUENO`: the email of the Google account you are using, in lowercase.
+
+Save with **Ctrl + S** (**Cmd + S** on a Mac).
+
+![The two values to change](assets/install/en-3.png)
+
+## 4. Prepare the spreadsheet
+
+In the top bar, choose the function `crearEstructura` and click **Run**. This creates the tabs and the categories.
+
+![Choose crearEstructura and click Run](assets/install/en-4.png)
+
+The first time, Google asks for permission and will probably show a warning. It appears because you have just created this app and Google hasn't reviewed it. Check that the email shown is yours, click **Advanced** and then **Go to…**. Review the permissions and accept.
+
+![How to continue when the Google warning appears](assets/install/en-5.png)
+
+**What are the permissions for?** To read and write your spreadsheets, know which account is signed in, email you the reminders and schedule them.
+
+**If you want the email reminders,** now choose `activarRecordatorio` and click **Run** again.
+
+## 5. Publish the app just for you
+
+At the top right, click **Deploy → New deployment** and fill it in like this:
+
+![How to fill in the new deployment](assets/install/en-6.png)
+
+Make sure it says **Only myself**, so nobody else can get in. At the end you get a link ending in `/exec`: that is your app. Send it to your phone.
+
+## 6. Put it on your phone
+
+Open the link on your phone with the same Google account and add it to the home screen.
+
+![How to add the app to the home screen on Android and iPhone](assets/install/en-7.png)
+
+Done. Save a test expense and check that it shows up in the `Movimientos` tab. You can delete that row afterwards.
+
+## Using it
+
+- **Change the categories:** in the `Categorías` tab, type a new one or untick *Activa* on the ones you don't use. You can put an emoji in `Ícono`.
+- **Add a subscription:** fill in a row in `Suscripciones` with name, amount, frequency, next charge and status `Activa`. The app adds the ID.
+- **Fix or delete something:** do it directly in the spreadsheet.
+- **Important:** don't change the tab names or the column order.
+
+## If something doesn't work
+
+| What happens | What to check |
+|---|---|
+| It says "Acceso no autorizado" (not authorized) | The email in `DUENO` must be the account you signed in with, all in lowercase. |
+| It says "Falta la pestaña" (missing tab) | Run `crearEstructura` again. It doesn't delete anything. |
+| It can't find the spreadsheet | Check that `PLANILLA_ID` is complete, inside quotes and without spaces. |
+| The link doesn't open and you have several Google accounts | Try an incognito window, signed in only with the app's account. |
+| Dates or times are off | In Apps Script, open **Project Settings**, choose your time zone and run `crearEstructura` again. |
+| I changed the code and nothing happens | Go to **Deploy → Manage deployments**, click the pencil and choose **New version**. The link stays the same. |
+
+The app shows amounts in Paraguayan guaraníes (Gs.), with no decimals.

@@ -7,8 +7,8 @@ const COLUMNAS = {
 };
 
 const CATEGORIAS_INICIALES = {
-  Gasto: ['Comida afuera', 'Delivery', 'Entretenimiento', 'Estudios', 'Gastos Varios', 'Inversión',
-    'Mascota', 'Regalos', 'Salidas/juntadas', 'Salud', 'Supermercado', 'Transporte'],
+  Gasto: ['Comida afuera', 'Delivery', 'Ocio', 'Estudios', 'Gastos Varios', 'Inversión',
+    'Mascota', 'Regalos', 'Salidas', 'Salud', 'Supermercado', 'Transporte'],
   Ingreso: ['Sueldo', 'Otros', 'Reintegros']
 };
 

@@ -17,7 +17,7 @@ function cargarDatosFicticios(srv, hojas) {
     ['Delivery', 'Pizza', 55000, 95000, .14],
     ['Comida afuera', 'Almuerzo', 30000, 60000, .26],
     ['Transporte', 'Combustible', 80000, 150000, .11],
-    ['Salidas/juntadas', 'Asado con amigos', 60000, 160000, .07],
+    ['Salidas', 'Asado con amigos', 60000, 160000, .07],
     ['Mascota', 'Alimento', 90000, 180000, .05],
     ['Salud', 'Farmacia', 35000, 120000, .05],
     ['Gastos Varios', '', 10000, 60000, .08],
@@ -36,9 +36,9 @@ function cargarDatosFicticios(srv, hojas) {
 
   // [name, amount, frequency, days until next charge, status, payment method, category]
   const subs = [
-    ['Series y películas', 55000, 'Mensual', 2, 'Activa', 'Tarjeta', 'Entretenimiento'],
+    ['Series y películas', 55000, 'Mensual', 2, 'Activa', 'Tarjeta', 'Ocio'],
     ['Gimnasio', 180000, 'Mensual', 0, 'Activa', 'Débito', 'Salud'],
-    ['Música', 32000, 'Mensual', 24, 'Activa', 'Tarjeta', 'Entretenimiento'],
+    ['Música', 32000, 'Mensual', 24, 'Activa', 'Tarjeta', 'Ocio'],
     ['Plataforma de cursos', 420000, 'Anual', 75, 'Activa', 'Tarjeta', 'Estudios'],
     ['Revista digital', 25000, 'Mensual', 12, 'Cancelada', 'Tarjeta', 'Gastos Varios']
   ];

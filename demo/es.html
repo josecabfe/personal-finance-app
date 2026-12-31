@@ -246,7 +246,7 @@ function crearGoogleFalso(email) {
     hojas, correos, activadores,
     servicios: {
       SpreadsheetApp: { openById: () => libro, newDataValidation: () => validacion },
-      Session: { getActiveUser: () => ({ getEmail: () => email }) },
+      Session: { getActiveUser: () => ({ getEmail: () => email }), getScriptTimeZone: () => 'America/Asuncion' },
       LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
       Utilities: {
         getUuid: () => (0x5a000000 + (++serie) * 0x9e37).toString(16) + '-demo',
@@ -288,7 +288,7 @@ function cargarDatosFicticios(srv, hojas) {
     ['Delivery', 'Pizza', 55000, 95000, .14],
     ['Comida afuera', 'Almuerzo', 30000, 60000, .26],
     ['Transporte', 'Combustible', 80000, 150000, .11],
-    ['Salidas/juntadas', 'Asado con amigos', 60000, 160000, .07],
+    ['Salidas', 'Asado con amigos', 60000, 160000, .07],
     ['Mascota', 'Alimento', 90000, 180000, .05],
     ['Salud', 'Farmacia', 35000, 120000, .05],
     ['Gastos Varios', '', 10000, 60000, .08],
@@ -307,9 +307,9 @@ function cargarDatosFicticios(srv, hojas) {
 
   // [name, amount, frequency, days until next charge, status, payment method, category]
   const subs = [
-    ['Series y películas', 55000, 'Mensual', 2, 'Activa', 'Tarjeta', 'Entretenimiento'],
+    ['Series y películas', 55000, 'Mensual', 2, 'Activa', 'Tarjeta', 'Ocio'],
     ['Gimnasio', 180000, 'Mensual', 0, 'Activa', 'Débito', 'Salud'],
-    ['Música', 32000, 'Mensual', 24, 'Activa', 'Tarjeta', 'Entretenimiento'],
+    ['Música', 32000, 'Mensual', 24, 'Activa', 'Tarjeta', 'Ocio'],
     ['Plataforma de cursos', 420000, 'Anual', 75, 'Activa', 'Tarjeta', 'Estudios'],
     ['Revista digital', 25000, 'Mensual', 12, 'Cancelada', 'Tarjeta', 'Gastos Varios']
   ];
@@ -624,8 +624,8 @@ const COLUMNAS = {
 };
 
 const CATEGORIAS_INICIALES = {
-  Gasto: ['Comida afuera', 'Delivery', 'Entretenimiento', 'Estudios', 'Gastos Varios', 'Inversión',
-    'Mascota', 'Regalos', 'Salidas/juntadas', 'Salud', 'Supermercado', 'Transporte'],
+  Gasto: ['Comida afuera', 'Delivery', 'Ocio', 'Estudios', 'Gastos Varios', 'Inversión',
+    'Mascota', 'Regalos', 'Salidas', 'Salud', 'Supermercado', 'Transporte'],
   Ingreso: ['Sueldo', 'Otros', 'Reintegros']
 };
 
@@ -748,11 +748,11 @@ document.addEventListener('click', e => {
   const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
   // Ícono y color por categoría (el ícono se puede cambiar en la columna D de Categorías)
-  const ICONOS = { 'Comida afuera':'🍽️', 'Delivery':'🛵', 'Entretenimiento':'🎮', 'Estudios':'📚', 'Gastos Varios':'🧾',
-    'Regalos':'🎁', 'Inversión':'📈', 'Mascota':'🐾', 'Salidas/juntadas':'🍻', 'Salud':'🩺', 'Supermercado':'🛒',
+  const ICONOS = { 'Comida afuera':'🍽️', 'Delivery':'🛵', 'Ocio':'🎮', 'Estudios':'📚', 'Gastos Varios':'🧾',
+    'Regalos':'🎁', 'Inversión':'📈', 'Mascota':'🐾', 'Salidas':'🍻', 'Salud':'🩺', 'Supermercado':'🛒',
     'Transporte':'🚗', 'Sueldo':'💼', 'Otros':'💰', 'Reintegros':'↩️' };
   const COLORES = { 'Estudios':'#3D7DD8', 'Comida afuera':'#D9662B', 'Inversión':'#2E8B57', 'Delivery':'#C93C3C',
-    'Entretenimiento':'#8E5CC4', 'Salidas/juntadas':'#C99A1E', 'Salud':'#1E9A9A', 'Regalos':'#D65A9C',
+    'Ocio':'#8E5CC4', 'Salidas':'#C99A1E', 'Salud':'#1E9A9A', 'Regalos':'#D65A9C',
     'Supermercado':'#5E9A30', 'Transporte':'#3F4C9A', 'Mascota':'#8A5A2B', 'Gastos Varios':'#A3A8B0' };
   // Ignora mayúsculas y espacios de más; si el nombre está como Gasto e Ingreso, usa la fila que tenga ícono
   const clave = s => String(s).trim().toLowerCase();

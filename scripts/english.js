@@ -2,8 +2,8 @@
 // The app itself is in Spanish. The build fails if a text here is no longer in the code.
 module.exports = {
   // Categories and demo data
-  'Comida afuera': 'Eating out', 'Entretenimiento': 'Entertainment', 'Estudios': 'Education', 'Gastos Varios': 'General',
-  'Regalos': 'Gifts', 'Inversión': 'Investment', 'Mascota': 'Pet', 'Salidas/juntadas': 'Going out', 'Salud': 'Health',
+  'Comida afuera': 'Eating out', 'Ocio': 'Entertainment', 'Estudios': 'Education', 'Gastos Varios': 'General',
+  'Regalos': 'Gifts', 'Inversión': 'Investment', 'Mascota': 'Pet', 'Salidas': 'Going out', 'Salud': 'Health',
   'Supermercado': 'Groceries', 'Transporte': 'Transport', 'Sueldo': 'Salary', 'Otros': 'Other income', 'Reintegros': 'Refunds',
   'Compra de la semana': 'Weekly shop', 'Almuerzo': 'Lunch', 'Combustible': 'Fuel', 'Asado con amigos': 'Barbecue with friends',
   'Alimento': 'Food', 'Farmacia': 'Pharmacy', 'Cumpleaños': 'Birthday', 'Curso de inglés': 'Language course',

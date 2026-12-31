@@ -246,7 +246,7 @@ function crearGoogleFalso(email) {
     hojas, correos, activadores,
     servicios: {
       SpreadsheetApp: { openById: () => libro, newDataValidation: () => validacion },
-      Session: { getActiveUser: () => ({ getEmail: () => email }) },
+      Session: { getActiveUser: () => ({ getEmail: () => email }), getScriptTimeZone: () => 'America/Asuncion' },
       LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
       Utilities: {
         getUuid: () => (0x5a000000 + (++serie) * 0x9e37).toString(16) + '-demo',
