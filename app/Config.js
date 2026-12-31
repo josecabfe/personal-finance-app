@@ -2,7 +2,7 @@
 // ID de tu planilla: lo que va entre /d/ y /edit en su dirección
 const PLANILLA_ID = 'ID_DE_TU_PLANILLA';
 // El único mail que puede usar la app (en minúsculas). También recibe los recordatorios.
-const DUENO = 'tu-mail@example.com';
+const MI_MAIL = 'tu-mail@example.com';
 const TZ = 'America/Asuncion';
 
 const HOJAS = {
@@ -16,7 +16,7 @@ const HOJAS = {
 // Segundo candado: aunque la implementación ya es "solo yo", cada función pública lo verifica.
 function exigirDueno_() {
   const email = (Session.getActiveUser().getEmail() || '').toLowerCase();
-  if (email !== DUENO) throw new Error('Acceso no autorizado.');
+  if (email !== MI_MAIL) throw new Error('Acceso no autorizado.');
   return email;
 }
 

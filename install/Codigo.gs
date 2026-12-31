@@ -1,10 +1,10 @@
-// COMPLETÁ SOLO ESTOS DOS DATOS: PLANILLA_ID y DUENO / FILL IN ONLY THESE TWO VALUES
+// COMPLETÁ SOLO ESTOS DOS DATOS: PLANILLA_ID y MI_MAIL / FILL IN ONLY THESE TWO VALUES
 
 // ===== Configuración general =====
 // ID de tu planilla: lo que va entre /d/ y /edit en su dirección
 const PLANILLA_ID = 'ID_DE_TU_PLANILLA';
 // El único mail que puede usar la app (en minúsculas). También recibe los recordatorios.
-const DUENO = 'tu-mail@example.com';
+const MI_MAIL = 'tu-mail@example.com';
 // Zona horaria: la del proyecto (se cambia en Configuración del proyecto)
 const TZ = Session.getScriptTimeZone();
 
@@ -19,7 +19,7 @@ const HOJAS = {
 // Segundo candado: aunque la implementación ya es "solo yo", cada función pública lo verifica.
 function exigirDueno_() {
   const email = (Session.getActiveUser().getEmail() || '').toLowerCase();
-  if (email !== DUENO) throw new Error('Acceso no autorizado.');
+  if (email !== MI_MAIL) throw new Error('Acceso no autorizado.');
   return email;
 }
 
@@ -262,7 +262,7 @@ function enviarRecordatorios() {
   }).join('');
 
   MailApp.sendEmail({
-    to: DUENO,
+    to: MI_MAIL,
     subject: 'Finanzas: ' + (vencen.length === 1 ? vencen[0].nombre + ' se cobra' : vencen.length + ' suscripciones se cobran') + ' el ' + dia,
     htmlBody: '<div style="font-family:sans-serif;color:#16231b">' +
       '<p>En ' + DIAS_AVISO + ' días (' + dia + ') se cobra:</p>' +

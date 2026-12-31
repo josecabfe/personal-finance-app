@@ -18,7 +18,7 @@ function enviarRecordatorios() {
   }).join('');
 
   MailApp.sendEmail({
-    to: DUENO,
+    to: MI_MAIL,
     subject: 'Finanzas: ' + (vencen.length === 1 ? vencen[0].nombre + ' se cobra' : vencen.length + ' suscripciones se cobran') + ' el ' + dia,
     htmlBody: '<div style="font-family:sans-serif;color:#16231b">' +
       '<p>En ' + DIAS_AVISO + ' días (' + dia + ') se cobra:</p>' +

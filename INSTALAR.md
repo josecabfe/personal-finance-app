@@ -30,7 +30,7 @@ Se abre una pestaña con **Apps Script**, el editor de Google donde va el códig
 Volvé a `Código.gs`. Arriba de todo vas a ver dos textos de ejemplo. Cambialos por los tuyos **sin borrar las comillas**:
 
 - `PLANILLA_ID`: el ID que copiaste en el paso 1.
-- `DUENO`: el mail de la cuenta de Google que estás usando, en minúsculas.
+- `MI_MAIL`: el mail de la cuenta de Google que estás usando, en minúsculas.
 
 Guardá con **Ctrl + S** (en Mac, **Cmd + S**).
 
@@ -77,7 +77,7 @@ Listo. Cargá un gasto de prueba y fijate que aparezca en la pestaña `Movimient
 
 | Qué pasa | Qué revisar |
 |---|---|
-| Dice "Acceso no autorizado" | El mail de `DUENO` tiene que ser el de la cuenta con la que entraste, todo en minúsculas. |
+| Dice "Acceso no autorizado" | Lo que pusiste en `MI_MAIL` tiene que ser el mail de la cuenta con la que entraste, todo en minúsculas. |
 | Dice que falta una pestaña | Volvé a ejecutar `crearEstructura`. No borra nada. |
 | No encuentra la planilla | Revisá que `PLANILLA_ID` esté completo, entre comillas y sin espacios. |
 | El link no abre y tenés varias cuentas de Google | Probá en una ventana de incógnito, entrando solo con la cuenta de la app. |

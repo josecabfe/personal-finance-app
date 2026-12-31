@@ -12,7 +12,7 @@ function armar() {
   // The time zone comes from the Google project, so there is one less thing to fill in
   const config = cambiar(leer('app/Config.js'), "const TZ = 'America/Asuncion';",
     '// Zona horaria: la del proyecto (se cambia en Configuración del proyecto)\nconst TZ = Session.getScriptTimeZone();');
-  const codigo = '// COMPLETÁ SOLO ESTOS DOS DATOS: PLANILLA_ID y DUENO / FILL IN ONLY THESE TWO VALUES\n\n' +
+  const codigo = '// COMPLETÁ SOLO ESTOS DOS DATOS: PLANILLA_ID y MI_MAIL / FILL IN ONLY THESE TWO VALUES\n\n' +
     [config, ...['Api', 'Suscripciones', 'Recordatorio', 'Setup'].map(f => leer('app/' + f + '.js'))].join('\n');
   let html = leer('app/Index.html');
   html = cambiar(html, "<?!= incluir_('Estilos') ?>", leer('app/Estilos.html'));

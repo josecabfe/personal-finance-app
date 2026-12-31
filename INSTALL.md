@@ -30,7 +30,7 @@ A tab opens with **Apps Script**, the Google editor where the app’s code goes.
 Go back to `Code.gs`. At the top there are two sample texts. Replace them with yours and **keep the quotes**:
 
 - `PLANILLA_ID`: the ID you copied in step 1.
-- `DUENO`: the email of the Google account you are using, in lowercase.
+- `MI_MAIL`: the email of the Google account you are using, in lowercase.
 
 Save with **Ctrl + S** (**Cmd + S** on a Mac).
 
@@ -77,7 +77,7 @@ Done. Save a test expense and check that it shows up in the `Movimientos` tab. Y
 
 | What happens | What to check |
 |---|---|
-| It says "Acceso no autorizado" (not authorized) | The email in `DUENO` must be the account you signed in with, all in lowercase. |
+| It says "Acceso no autorizado" (not authorized) | The email in `MI_MAIL` must be the account you signed in with, all in lowercase. |
 | It says "Falta la pestaña" (missing tab) | Run `crearEstructura` again. It doesn't delete anything. |
 | It can't find the spreadsheet | Check that `PLANILLA_ID` is complete, inside quotes and without spaces. |
 | The link doesn't open and you have several Google accounts | Try an incognito window, signed in only with the app's account. |
